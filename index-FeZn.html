@@ -1,0 +1,1956 @@
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fabriquer une pile pour allumer une petite ampoule</title>
+<meta name="claude:search" content="Laboratoire virtuel de chimie où l’on construit librement une pile avec une lame de zinc, une électrode de graphite et une solution de sulfate de fer(III). On glisse béchers, solutions, pont salin, fils et ampoule sur une paillasse, puis on répond à des questions sur les demi-équations, l’anode, la cathode et le pont salin. Simulateur de pile électrochimique, oxydoréduction.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concept : une paillasse de labo à gauche et au centre, un carnet d'observation à droite.
+   Palette : encre bleu nuit, vert-bleu d'instrument, ambre pour les indices. */
+:root {
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --bg: #e6ecf1; --panel: #f7f9fb; --panel2: #edf1f5; --ink: #13202f; --muted: #566677; --line: #cbd5de;
+  --accent: #0a7c78; --accent-soft: #d3eceb; --accent-ink: #ffffff;
+  --amber: #b87400; --amber-soft: #fbefd2; --bad: #c0372d; --bad-soft: #f9dedb; --ok: #1d7f49; --ok-soft: #d9f0e2;
+  --wall: #dde6ed; --wall2: #cfdae3; --table: #aeb9c4; --table2: #98a5b1; --table-line: #8795a3;
+  --glass: #5d86a3; --glass-fill: rgba(190, 220, 240, .22); --shadow: rgba(19, 32, 47, .22);
+  --electron: #0b8ea6; --cation: #d4572e; --anion: #2f62c9; --current: #d97706;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e151c; --panel: #16202a; --panel2: #1d2935; --ink: #e5ecf3; --muted: #92a3b4; --line: #2b3a49;
+  --accent: #38c4bd; --accent-soft: #14393b; --accent-ink: #06201f;
+  --amber: #f0b43c; --amber-soft: #3a2f13; --bad: #ff7b6e; --bad-soft: #3d1d1b; --ok: #58d38b; --ok-soft: #153325;
+  --wall: #18232d; --wall2: #121b24; --table: #2a3744; --table2: #222d39; --table-line: #3b4b5b;
+  --glass: #7fa6c2; --glass-fill: rgba(150, 190, 220, .12); --shadow: rgba(0, 0, 0, .45);
+  --electron: #4fd6ee; --cation: #ff8a5c; --anion: #7fa4ff; --current: #ffb13c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e151c; --panel: #16202a; --panel2: #1d2935; --ink: #e5ecf3; --muted: #92a3b4; --line: #2b3a49;
+  --accent: #38c4bd; --accent-soft: #14393b; --accent-ink: #06201f;
+  --amber: #f0b43c; --amber-soft: #3a2f13; --bad: #ff7b6e; --bad-soft: #3d1d1b; --ok: #58d38b; --ok-soft: #153325;
+  --wall: #18232d; --wall2: #121b24; --table: #2a3744; --table2: #222d39; --table-line: #3b4b5b;
+  --glass: #7fa6c2; --glass-fill: rgba(150, 190, 220, .12); --shadow: rgba(0, 0, 0, .45);
+  --electron: #4fd6ee; --cation: #ff8a5c; --anion: #7fa4ff; --current: #ffb13c; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 24px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+
+.top { padding-right: 64px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 10px; }
+.top h1 { font-size: 24px; letter-spacing: -.01em; }
+.top p { margin: 0; color: var(--muted); font-size: 13px; }
+.prog { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+
+.app { display: grid; grid-template-columns: 190px minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+
+/* tiroir */
+.drawer { padding: 10px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 90px); overflow-y: auto; position: sticky; top: 8px; }
+.drawer h3 { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-family: var(--font); }
+.grp { display: flex; flex-direction: column; gap: 4px; }
+.grp.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.item { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; text-align: left; touch-action: none; user-select: none; min-width: 0; }
+.item:hover { border-color: var(--accent); }
+.item svg { flex: none; width: 30px; height: 34px; }
+.item span { font-size: 12.5px; line-height: 1.2; min-width: 0; }
+.item small { display: block; color: var(--muted); font-size: 11px; font-family: var(--mono); }
+.grid2 .item { flex-direction: column; gap: 2px; padding: 6px 4px; text-align: center; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+.ghost { position: fixed; z-index: 50; pointer-events: none; background: var(--panel); border: 1.5px solid var(--accent); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; box-shadow: 0 6px 18px var(--shadow); transform: translate(-50%, -120%); white-space: nowrap; }
+
+/* paillasse */
+.benchwrap { min-width: 0; position: relative; }
+.selbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 40px; padding: 4px 8px; margin-bottom: 8px; font-size: 13px; }
+.selbar .what { color: var(--muted); margin-right: auto; }
+.btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; font-size: 13px; font-weight: 500; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.danger:hover { border-color: var(--bad); color: var(--bad); }
+.btn[disabled] { opacity: .5; cursor: default; }
+.stage { border-radius: 10px; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--line); background: var(--wall); position: relative; }
+#bench { display: block; width: 100%; min-width: 760px; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#bench text { font-family: var(--font); }
+.mono { font-family: var(--mono); }
+.pulse { animation: pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .95 } 50% { opacity: .25 } }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 10px; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 8px 12px; font-size: 13px; pointer-events: none; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+.toast.on { opacity: .96; transform: none; }
+.intro { position: absolute; left: 12px; top: 12px; max-width: 340px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px var(--shadow); font-size: 13px; z-index: 5; }
+.intro h2 { font-size: 16px; margin-bottom: 4px; }
+.intro p { margin: 0 0 8px; }
+.banner { background: var(--amber-soft); color: var(--ink); border: 1px solid var(--amber); border-radius: 8px; padding: 6px 10px; font-size: 13px; width: 100%; }
+
+/* panneau */
+.side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.obs { padding: 10px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.obs div { background: var(--panel2); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.obs b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.obs .val { font-family: var(--mono); font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.obs .sub { display: block; font-size: 11px; color: var(--muted); }
+.tabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line); }
+.tab { flex: 1; background: none; border: 0; border-radius: 7px; padding: 6px 4px; font-size: 13px; font-weight: 500; color: var(--muted); position: relative; }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
+.tab .dot { position: absolute; top: 4px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+.tabpane { padding: 8px 12px 12px; max-height: calc(100vh - 290px); overflow-y: auto; min-height: 260px; }
+.tabpane h3 { font-size: 16px; margin-bottom: 6px; }
+.tabpane p { margin: 0 0 8px; }
+.tabpane h4 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.ch { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; margin-bottom: 5px; }
+.ch[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.ch .n { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center; font-size: 12px; font-family: var(--mono); }
+.ch.done .n { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ch b { font-weight: 600; font-size: 13.5px; }
+.brief { background: var(--panel2); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); } .pill.warn { background: var(--amber-soft); color: var(--amber); } .pill.bad { background: var(--bad-soft); color: var(--bad); }
+.hint { border-left: 3px solid var(--amber); background: var(--amber-soft); border-radius: 0 8px 8px 0; padding: 7px 10px; margin: 6px 0; font-size: 13.5px; }
+.hint small { display: block; font-size: 11px; color: var(--amber); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.eq { font-family: var(--mono); font-size: 13px; background: var(--panel2); border-radius: 7px; padding: 5px 8px; margin: 3px 0 8px; overflow-x: auto; white-space: nowrap; }
+.brief p { font-size: 13.5px; }
+.pole { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+.pole b { font-size: 13px; }
+.pole.neg { border-left: 4px solid var(--anion); } .pole.pos { border-left: 4px solid var(--cation); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+td.num { font-family: var(--mono); text-align: right; }
+select { font: inherit; background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; max-width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+
+@media (max-width: 1160px) {
+  .item { touch-action: pan-x; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .drawer { position: static; max-height: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; align-items: flex-start; gap: 14px; }
+  .drawer > div { flex: none; }
+  .grp { flex-direction: row; } .grp.grid2 { display: flex; flex-direction: row; }
+  .grid2 .item, .item { flex: none; }
+  .tabpane { max-height: none; }
+}
+@media (max-width: 520px) { .obs { grid-template-columns: 1fr 1fr; } .top h1 { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } .toast { transition: none; } }
+
+
+.ptitle { font-size: 16px; padding: 10px 12px 0; }
+.chbody { padding: 2px 4px 10px 8px; margin: -2px 0 8px 12px; border-left: 3px solid var(--accent-soft); font-size: 13.5px; }
+.chbody p { margin: 4px 0 6px; }
+.rxform { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.rxline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rxarrow { text-align: center; font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.2; margin: 2px 0; }
+.rxbox { border: 2.5px solid; border-radius: 10px; padding: 6px 10px 10px; }
+.rxr { border-color: #2f6fd0; background: rgba(47,111,208,.09); }
+.rxp { border-color: #2e9d4f; background: rgba(46,157,79,.10); }
+.rxhead { font-size: 12.5px; font-weight: 800; letter-spacing: .08em; margin-bottom: 6px; }
+.rxhead small { font-weight: 500; letter-spacing: 0; opacity: .8; }
+.rxr .rxhead { color: #2f6fd0; } .rxp .rxhead { color: #2e9d4f; }
+.blk { display: inline-flex; flex-direction: column; gap: 2px; }
+input.sp { width: 82px; font: inherit; font-family: var(--mono); background: var(--panel); color: var(--ink); border: 1.5px solid var(--line); border-radius: 7px; padding: 5px 7px; }
+input.sp:focus { border-color: var(--accent); outline: none; }
+select.st { font-size: 12px; padding: 3px 4px; width: 112px; }
+.item.locked { opacity: .45; position: relative; cursor: not-allowed; }
+.item .lk { position: absolute; top: 2px; right: 4px; font-size: 11px; font-style: normal; }
+.item { position: relative; }
+.data { margin-top: 10px; padding: 10px 14px; }
+.data h3 { font-size: 15px; margin-bottom: 4px; }
+.dcols { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: flex-start; }
+.dcols > div { min-width: 0; }
+.dcols table { width: auto; min-width: 230px; }
+.dnote { flex: 1 1 260px; font-size: 13px; color: var(--muted); }
+.dnote p { margin: 0 0 4px; }
+
+.chk { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 13.5px; cursor: pointer; }
+.chk input { margin-top: 3px; }
+.win { position: absolute; inset: 0; z-index: 7; pointer-events: none; overflow: hidden; }
+.winbox { position: absolute; left: 50%; top: 26%; transform: translateX(-50%); background: var(--panel); border: 2px solid var(--ok); border-radius: 14px; padding: 18px 26px; text-align: center; box-shadow: 0 14px 40px var(--shadow); pointer-events: auto; max-width: 90%; }
+.winbox h2 { font-size: 24px; margin-bottom: 10px; color: var(--ok); }
+#confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: fall linear infinite; }
+@keyframes fall { to { top: 105%; margin-left: 40px; } }
+@media (prefers-reduced-motion: reduce) { #confetti i { animation: none; top: 30%; } }
+.okmark { position: absolute; left: 50%; top: 42%; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 9; pointer-events: none; opacity: 0; }
+.okmark.go { animation: okp 1.2s ease-out forwards; }
+@keyframes okp { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1.1); } 35% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.dnew { margin-top: 6px !important; padding: 6px 8px; background: var(--ok-soft); border-left: 3px solid var(--ok); border-radius: 0 6px 6px 0; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .okmark.go { animation: none; opacity: 1; } }
+.loupebox { margin-top: 10px; padding: 6px 12px 4px; }
+.loupebox[hidden] { display: none; }
+.lbhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+#loupeSvg { display: block; width: 100%; height: auto; user-select: none; }
+#loupeSvg text { font-family: var(--font); }
+.pbar { position: relative; height: 22px; border-radius: 11px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; margin-bottom: 8px; }
+.pfill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 11px; transition: width .6s ease; }
+.plab { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; font-family: var(--mono); color: var(--ink); text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel); }
+@media (prefers-reduced-motion: reduce) { .pfill { transition: none; } }
+/* présentation */
+#tour { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.tdim { position: absolute; inset: 0; background: rgba(8, 16, 24, .6); display: none; }
+.tframe { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(8, 16, 24, .6); display: none; }
+.tring { position: absolute; inset: 0; border: 5px solid #22c55e; border-radius: 14px; }
+.tarrow { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+.tlabel { position: fixed; max-width: min(720px, 94vw); width: max-content; background: var(--panel); color: #15803d; border: 3px solid #22c55e; border-radius: 12px; padding: 10px 14px; font-size: 17px; font-weight: 700; line-height: 1.3; box-shadow: 0 8px 28px rgba(0,0,0,.35); display: none; }
+:root[data-theme="dark"] .tlabel { color: #4ade80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tlabel { color: #4ade80; } }
+.tfinal { position: absolute; left: 0; right: 0; top: 42%; text-align: center; font-family: var(--display); font-size: clamp(34px, 7vw, 72px); font-weight: 700; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.6); }
+.tstart { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: auto; font-size: 26px; padding: 18px 44px; background: #1fa65a; color: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.tskip { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); pointer-events: auto; }
+.tblink { animation: tblink .9s ease-in-out 2; }
+@keyframes tblink { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
+@media (prefers-reduced-motion: reduce) { .tblink { animation: none; } }
+/* panneau d'erreurs */
+.alertbox { position: absolute; z-index: 6; top: 10px; right: 10px; }
+.dbtn { position: relative; width: 96px; height: 96px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--panel); display: grid; place-items: center; padding: 0; opacity: .75; }
+.dbtn svg { width: 62px; height: 62px; }
+.dbtn .tri { fill: var(--muted); } .dbtn .ex { fill: var(--panel); }
+.dbtn.on { opacity: 1; border-color: var(--amber); }
+.dbtn.on .tri { fill: var(--amber); } .dbtn.on .ex { fill: #1b1200; }
+.dbtn.blink { animation: dblink .6s steps(1, end) 8; }
+@keyframes dblink { 0%, 100% { background: var(--bad-soft); border-color: var(--bad); transform: scale(1.08); } 50% { background: var(--panel); border-color: var(--amber); transform: scale(1); } }
+.dbtn.blink .tri { fill: var(--bad); }
+.dcount { position: absolute; top: -9px; right: -9px; min-width: 30px; height: 30px; border-radius: 15px; background: var(--bad); color: #fff; font-size: 17px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
+.dpop { position: absolute; top: 106px; right: 0; width: min(400px, calc(100vw - 48px)); background: var(--panel); border: 1.5px solid var(--amber); border-radius: 10px; padding: 8px 12px; box-shadow: 0 10px 28px var(--shadow); pointer-events: none; max-height: 60vh; overflow: hidden; }
+.derr { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.derr:last-child { border-bottom: 0; }
+.derr b { display: block; color: var(--bad); font-size: 14px; }
+.dnone { margin: 4px 0; color: var(--muted); font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { .dbtn.blink { animation: none; background: var(--bad-soft); border-color: var(--bad); } }
+
+#hint { position: fixed; transform: translateX(-50%); z-index: 40; text-align: center; pointer-events: none; color: #15803d; font-weight: 800; font-size: 24px; animation: hbob 1.2s ease-in-out infinite; }
+#hint svg { display: block; margin: 0 auto; width: 44px; height: 58px; }
+#hint span { display: inline-block; background: var(--panel); border: 3px solid #22c55e; border-radius: 12px; padding: 6px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.25); white-space: nowrap; }
+:root[data-theme="dark"] #hint { color: #4ade80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #hint { color: #4ade80; } }
+@keyframes hbob { 0%, 100% { margin-top: 0; } 50% { margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { #hint { animation: none; } }
+.tblink { animation: none !important; }
+.stage { width: min(100%, calc((100vh - 570px) * 1.4634)); min-width: min(100%, 640px); margin-left: auto; margin-right: auto; }
+.roleRow { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.roleRow .rl { min-width: 92px; font-weight: 700; }
+.roleRow .x { color: #c0392b; font-size: 18px; }
+.st.bad { border-color: #c0392b; background: rgba(192,57,43,.1); }
+.qael { border: 1.5px solid var(--line, #b9c4cf); border-radius: 10px; padding: 8px; margin: 8px 0; }
+.qahead { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.qahead .st { min-width: 160px; flex: 1; }
+.ne { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+.ne input { width: 46px; padding: 6px; border: 1.5px solid var(--line, #b9c4cf); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; }
+.roleRow.qz { flex-wrap: wrap; gap: 6px 8px; }
+.roleRow.qz .rl { min-width: 70px; }
+</style>
+
+
+
+<header class="top">
+  <div>
+    <h1>Fabriquer une pile pour allumer une petite ampoule</h1>
+    <p>Zinc, graphite et ions fer(III) : à toi de concevoir et d’assembler la pile, sans mode d’emploi.</p>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="card drawer" id="drawer" aria-label="Matériel"></aside>
+
+  <section class="benchwrap">
+    <div class="pbar" id="pbar" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><div class="pfill" id="pfill"></div><span class="plab" id="plab"></span></div>
+    <div class="card selbar" id="selbar" aria-live="polite"></div>
+    <div class="stage" id="stage">
+      <svg id="bench" viewBox="0 0 1200 820" role="img" aria-label="Paillasse de laboratoire">
+        <defs>
+          <linearGradient id="gTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--table)"/><stop offset="1" stop-color="var(--table2)"/></linearGradient>
+          <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity="1"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="0" y="0" width="1200" height="540" fill="var(--wall)"/>
+        <rect x="0" y="470" width="1200" height="70" fill="var(--wall2)" opacity=".5"/>
+        <rect x="0" y="540" width="1200" height="280" fill="url(#gTable)"/>
+        <line x1="0" y1="540" x2="1200" y2="540" stroke="var(--table-line)" stroke-width="3"/>
+        <g id="scene"></g>
+        <g id="overlay"></g>
+        <g id="fx" pointer-events="none"></g>
+      </svg>
+      <div class="alertbox" id="danger">
+      <button class="dbtn" id="dbtn" type="button" aria-label="Erreurs détectées dans le montage" aria-describedby="dpop">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="tri" d="M16 3.5 30 28H2z" stroke-linejoin="round" stroke="currentColor" stroke-width="0"/><rect class="ex" x="14.6" y="11" width="2.8" height="9" rx="1.2"/><circle class="ex" cx="16" cy="23.6" r="1.7"/></svg>
+        <span class="dcount" id="dcount" hidden></span>
+      </button>
+      <div class="dpop" id="dpop" role="status" hidden></div>
+    </div>
+      <div class="win" id="win" hidden><div id="confetti"></div><div class="winbox"><h2>Félicitations ! Vous avez réussi !</h2><button class="btn primary" data-act="seewin">Voir comment ma pile fonctionne</button></div></div>
+      <div class="okmark" id="okmark" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1d9a55"/><path d="M27 52 L44 69 L74 33" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <div class="card loupebox" id="loupeBox" hidden><div class="lbhead"><b>🔍 Loupe sur les électrodes</b><button class="btn" data-act="loupe">Fermer ×</button></div><svg id="loupeSvg" viewBox="0 0 1200 330" role="img" aria-label="Zoom sur les électrodes"></svg></div>
+    <div class="card data" id="data" aria-label="Données"></div>
+  </section>
+
+  <aside class="side">
+    <div class="card obs" id="obs" aria-live="polite"></div>
+    <div class="card">
+      <h2 class="ptitle">Questions</h2>
+      <div class="tabpane" id="pane"></div>
+    </div>
+  </aside>
+</div>
+
+<div id="hint" hidden><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 2 L3 15 H9 V32 H17 V15 H23 Z" fill="#22c55e" stroke="#15803d" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Que se passe-t-il ?</span></div>
+<div id="tour" hidden>
+  <div class="tdim" id="tdim"></div>
+  <div class="tframe" id="tframe"><div class="tring" id="tring"></div></div>
+  <svg class="tarrow" id="tarrow" aria-hidden="true"></svg>
+  <div class="tlabel" id="tlabel" role="status"></div>
+  <div class="tfinal" id="tfinal" hidden>À vous de jouer !</div>
+  <button class="btn tstart" id="tstart" data-act="tourgo">▶ Démarrer</button>
+  <button class="btn tskip" data-act="tourskip">Passer la présentation</button>
+</div>
+<script>
+/* Moteur du labo « pile zinc / graphite / ions fer(III) » : chimie simplifiée + circuit (analyse nodale) + diagnostic */
+(function (root) {
+'use strict';
+
+const IONS = {
+  'Fe3+': { z: 3, label: 'Fe³⁺' }, 'Cu2+': { z: 2, label: 'Cu²⁺' }, 'Zn2+': { z: 2, label: 'Zn²⁺' }, 'Fe2+': { z: 2, label: 'Fe²⁺' }, 'Ag+': { z: 1, label: 'Ag⁺' },
+  'K+': { z: 1, label: 'K⁺' }, 'Na+': { z: 1, label: 'Na⁺' },
+  'NO3-': { z: 1, label: 'NO₃⁻' }, 'SO42-': { z: 2, label: 'SO₄²⁻' }, 'Cl-': { z: 1, label: 'Cl⁻' }
+};
+const METALS = {
+  Zn: { sym: 'Zn', name: 'zinc', ion: 'Zn2+', n: 2, E0: -0.76, color: '#9aa7b6', salt: 'ZnSO4' },
+  /* graphite : électrode inerte (ne réagit pas) mais conductrice ; son potentiel est fixé par le couple Fe³⁺/Fe²⁺ de la solution */
+  C: { sym: 'C', name: 'graphite', color: '#3d4148', graphite: true, ox: 'Fe3+', red: 'Fe2+', n: 1, E0: 0.77 },
+  Bois: { sym: 'Bois', name: 'bois', color: '#8a5a2b', inert: true },
+  Verre: { sym: 'Verre', name: 'verre', color: 'rgba(185,222,240,.6)', inert: true }
+};
+const E_FE3_FE2 = 0.77;
+const SALTS = {
+  Fe2SO43: { formula: 'Fe₂(SO₄)₃', name: 'sulfate de fer(III)', ions: { 'Fe3+': 2, 'SO42-': 3 }, color: '#d9822b', c: 0.5 },
+  CuSO4: { formula: 'CuSO₄', name: 'sulfate de cuivre(II)', ions: { 'Cu2+': 1, 'SO42-': 1 }, color: '#4a98d8' },
+  ZnSO4: { formula: 'ZnSO₄', name: 'sulfate de zinc', ions: { 'Zn2+': 1, 'SO42-': 1 }, color: '#eef1f5' },
+  FeSO4: { formula: 'FeSO₄', name: 'sulfate de fer(II)', ions: { 'Fe2+': 1, 'SO42-': 1 }, color: '#a8d3a2' },
+  AgNO3: { formula: 'AgNO₃', name: 'nitrate d’argent', ions: { 'Ag+': 1, 'NO3-': 1 }, color: '#f6f3ee' },
+  KNO3: { formula: 'KNO₃', name: 'nitrate de potassium', ions: { 'K+': 1, 'NO3-': 1 }, color: '#f3f5f7' },
+  NaCl: { formula: 'NaCl', name: 'chlorure de sodium', ions: { 'Na+': 1, 'Cl-': 1 }, color: '#f7f7f4' },
+  Na2SO4: { formula: 'Na₂SO₄', name: 'sulfate de sodium', ions: { 'Na+': 2, 'SO42-': 1 }, color: '#f1f3f4' },
+  sucre: { formula: 'C₁₂H₂₂O₁₁', name: 'sucre', ions: {}, color: '#fff7e6' }
+};
+const SALT_ORDER = ['Fe2SO43', 'ZnSO4', 'NaCl'];
+const TERMS = { electrode: ['t'], motor: ['a', 'b'] };
+const BW = 210, BH = 230, SLOT_DX = [-66, 0, 66], EL_BOT = 205;
+const DOSE = 0.05, WATER_STEP = 50, MAXV = 200, MINV = 40;
+const MOTOR = { vs: 0.6, R: 8, Imax: 0.06 };
+const MIXK = ['Fe3+', 'Cu2+', 'Zn2+', 'Fe2+', 'Ag+'];
+const FARADAY = 96485, ACC = 400, CONC = 1.0, CAP = 0.05, DIRECT = 1.5e-4; // CAP : quantité de métal oxydable d'une lame (mol) // ACC : accélération du temps (la réaction va ~400× plus vite que dans la réalité)
+const GMIN = 1e-11, GWIRE = 20;
+
+const byId = (S, id) => S.objs.find(o => o.id === id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ---------- état ---------- */
+function newState() { return { next: 1, objs: [], wires: [] }; }
+function add(S, type, x, y, extra) {
+  const base = {
+    beaker: () => ({ vol: 0, ions: {}, solids: {}, neutral: {}, ppt: {}, homog: true, tr: {} }),
+    electrode: () => ({ metal: 'Zn', coat: null, slot: null, dm: 0 }),
+    bridge: () => ({ a: { x: x - 70, y, slot: null }, b: { x: x + 70, y, slot: null }, fill: null }),
+    voltmeter: () => ({}), motor: () => ({})
+  }[type]();
+  const o = Object.assign({ id: 'o' + (S.next++), type, x, y }, base, extra || {});
+  S.objs.push(o); return o;
+}
+function slotPos(S, slot) { const b = byId(S, slot.beaker); return b ? { x: b.x + SLOT_DX[slot.i], y: b.y - BH } : null; }
+function elPos(S, el) { return (el.slot && slotPos(S, el.slot)) || { x: el.x, y: el.y }; }
+function endPos(S, br, k) { const e = br[k]; return (e.slot && slotPos(S, e.slot)) || { x: e.x, y: e.y }; }
+function termPos(S, tid) {
+  const [id, t] = tid.split(':'); const o = byId(S, id); if (!o) return null;
+  if (o.type === 'electrode') { const p = elPos(S, o); return { x: p.x, y: p.y - 78 }; }
+  if (o.type === 'motor') return { x: o.x + (t === 'a' ? -44 : 44), y: o.y - 14 };
+  return null;
+}
+function slotTaken(S, slot, self) {
+  for (const o of S.objs) {
+    if (o.type === 'electrode' && o !== self && o.slot && o.slot.beaker === slot.beaker && o.slot.i === slot.i) return true;
+    if (o.type === 'bridge') for (const k of ['a', 'b']) { const e = o[k]; if (e !== self && e.slot && e.slot.beaker === slot.beaker && e.slot.i === slot.i) return true; }
+  }
+  return false;
+}
+function nearestSlot(S, pos, self, maxd) {
+  let best = null, bd = maxd || 46;
+  for (const b of S.objs) if (b.type === 'beaker') for (let i = 0; i < 3; i++) {
+    const p = { x: b.x + SLOT_DX[i], y: b.y - BH }, d = Math.hypot(p.x - pos.x, p.y - pos.y);
+    if (d < bd && !slotTaken(S, { beaker: b.id, i }, self)) { bd = d; best = { beaker: b.id, i }; }
+  }
+  return best;
+}
+function removeObj(S, id) {
+  const o = byId(S, id); if (!o) return;
+  if (o.type === 'beaker') for (const q of S.objs) {
+    if (q.type === 'electrode' && q.slot && q.slot.beaker === id) { const p = elPos(S, q); q.x = p.x; q.y = p.y + 30; q.slot = null; }
+    if (q.type === 'bridge') for (const k of ['a', 'b']) if (q[k].slot && q[k].slot.beaker === id) { const p = endPos(S, q, k); q[k].x = p.x; q[k].y = p.y + 30; q[k].slot = null; }
+  }
+  for (const w of S.wires) for (const k of ['a', 'b']) if (w[k] && w[k].startsWith(id + ':')) { const p = termPos(S, w[k]); w['p' + k] = p ? { x: p.x, y: p.y + 40 } : { x: 600, y: 300 }; w[k] = null; }
+  S.objs = S.objs.filter(q => q.id !== id);
+}
+const WIRE_COLORS = { rouge: '#d23f31', noir: '#222a36', vert: '#2e9d4f', bleu: '#2f6fd0' };
+function addWire(S, a, b, color) {
+  if (a === b || a.split(':')[0] === b.split(':')[0]) return null;
+  if (S.wires.some(w => (w.a === a && w.b === b) || (w.a === b && w.b === a))) return null;
+  const palette = ['#d23f31', '#222a36'];
+  const w = { id: 'w' + (S.next++), a, b, pa: null, pb: null, color: color || palette[S.wires.length % palette.length] };
+  S.wires.push(w); return w;
+}
+function addFreeWire(S, x, y, color) {
+  const w = { id: 'w' + (S.next++), a: null, b: null, pa: { x: x - 70, y }, pb: { x: x + 70, y }, color: WIRE_COLORS[color] || color || '#d23f31' };
+  S.wires.push(w); return w;
+}
+function wireEnd(S, w, k) { return w[k] ? termPos(S, w[k]) : w['p' + k]; }
+function nearestTerm(S, pos, maxd, exclObj) {
+  let best = null, bd = maxd || 30;
+  for (const o of S.objs) {
+    if (exclObj && o.id === exclObj) continue;
+    for (const t of (o.inert ? [] : (TERMS[o.type] || []))) { const p = termPos(S, o.id + ':' + t); if (!p) continue; const d = Math.hypot(p.x - pos.x, p.y - pos.y); if (d < bd) { bd = d; best = o.id + ':' + t; } }
+  }
+  return best;
+}
+function attachWire(S, w, k, tid) {
+  const other = w[k === 'a' ? 'b' : 'a'];
+  if (other && other.split(':')[0] === tid.split(':')[0]) return false;
+  if (S.wires.some(q => q !== w && ((q.a === tid) || (q.b === tid)) && ((q.a === other) || (q.b === other)) && other)) return false;
+  w[k] = tid; return true;
+}
+
+/* ---------- chimie ---------- */
+function concs(b) {
+  const V = b.vol / 1000, c = {};
+  if (V <= 0) return c;
+  for (const k in b.ions) if (b.ions[k] > 1e-12) c[k] = b.ions[k] / V;
+  return c;
+}
+function ionicStrength(c) { let s = 0; for (const k in c) s += 0.5 * c[k] * IONS[k].z ** 2; return s; }
+function addWater(b, ml) { const d = Math.min(ml, MAXV - b.vol); b.vol += d; return d; }
+function addSalt(b, id) { b.solids[id] = (b.solids[id] || 0) + DOSE; }
+/* solution toute prête (1 mol/L) : on ajoute des ions et du volume ; le contenu n'est homogène qu'après « Homogénéiser » */
+function addSolution(b, id, ml) {
+  const s = SALTS[id], d = Math.min(ml, MAXV - b.vol); if (d <= 0) return 0;
+  if (!Object.keys(s.ions).length) { b.neutral[id] = (b.neutral[id] || 0) + CONC * d / 1000; b.vol += d; b.homog = true; return d; }
+  for (const k in s.ions) b.ions[k] = (b.ions[k] || 0) + s.ions[k] * (s.c || CONC) * d / 1000;
+  b.vol += d; b.homog = true; if (MIXK.filter(k => (b.ions[k] || 0) > 0.01).length >= 2) b.hand = true; return d;
+}
+function precipitate(b) {
+  const ag = b.ions['Ag+'] || 0, cl = b.ions['Cl-'] || 0, m = Math.min(ag, cl);
+  if (m > 1e-9) { b.ions['Ag+'] -= m; b.ions['Cl-'] -= m; b.ppt.AgCl = (b.ppt.AgCl || 0) + m; }
+  for (const k of Object.keys(b.ions)) if (b.ions[k] < 1e-12) delete b.ions[k];
+}
+function stir(b) {
+  if (b.vol <= 0) return { done: false, dissolved: [] };
+  const wasMixing = b.homog === false; b.homog = true;
+  const names = [];
+  for (const id of Object.keys(b.solids)) {
+    const mol = b.solids[id], s = SALTS[id];
+    if (!Object.keys(s.ions).length) b.neutral[id] = (b.neutral[id] || 0) + mol;
+    else for (const k in s.ions) b.ions[k] = (b.ions[k] || 0) + mol * s.ions[k];
+    names.push(id);
+  }
+  b.solids = {}; precipitate(b);
+  return { done: names.length > 0 || wasMixing, dissolved: names };
+}
+function emptyBeaker(b) { b.vol = 0; b.ions = {}; b.solids = {}; b.neutral = {}; b.ppt = {}; b.homog = true; b.tr = {}; b.hand = false; }
+function pour(S, fromId, toId, frac) {
+  const a = byId(S, fromId), b = byId(S, toId);
+  if (!a || !b || a === b) return { ok: false, why: 'same' };
+  if (a.vol <= 0) return { ok: false, why: 'empty' };
+  let v = a.vol * frac; const room = MAXV - b.vol; let over = false;
+  if (v > room) { v = room; over = true; }
+  if (v <= 0) return { ok: false, why: 'full' };
+  const f = v / a.vol;
+  for (const k of Object.keys(a.ions)) { const m = a.ions[k] * f; b.ions[k] = (b.ions[k] || 0) + m; a.ions[k] -= m; }
+  for (const k of Object.keys(a.neutral)) { const m = a.neutral[k] * f; b.neutral[k] = (b.neutral[k] || 0) + m; a.neutral[k] -= m; }
+  a.vol -= v; b.vol += v; if (MIXK.filter(k => (b.ions[k] || 0) > 0.01).length >= 2) b.hand = true;
+  if (a.vol < 1e-6) emptyBeaker(a);
+  precipitate(b); precipitate(a);
+  return { ok: true, moved: v, over };
+}
+function ionLabel(k) { return IONS[k].label; }
+function fillLabel(ions) {
+  const keys = Object.keys(ions).filter(k => ions[k] > 1e-3).sort();
+  if (!keys.length) return 'sans ions';
+  for (const id of SALT_ORDER) { const s = SALTS[id]; const sk = Object.keys(s.ions).sort(); if (sk.length && sk.join() === keys.join()) return s.formula; }
+  return keys.map(ionLabel).join(', ');
+}
+function updateSoaking(S) {
+  for (const br of S.objs) if (br.type === 'bridge') {
+    const ba = br.a.slot && byId(S, br.a.slot.beaker), bb = br.b.slot && byId(S, br.b.slot.beaker);
+    if (ba && ba === bb && ba.vol >= MINV) {
+      const c = concs(ba);
+      br.fill = { ions: c, label: fillLabel(c), sugar: !!(ba.neutral.sucre > 0) };
+    }
+  }
+}
+function updateCoats(S) {
+  for (const el of S.objs) if (el.type === 'electrode' && el.slot && !el.inert && !METALS[el.metal].graphite) {
+    const b = byId(S, el.slot.beaker); if (!b || b.vol < MINV) continue;
+    const c = concs(b);
+    for (let guard = 0; guard < 3; guard++) {
+      const eff = el.coat || el.metal; let best = null;
+      for (const m in METALS) {
+        if (m === el.metal || m === eff || METALS[m].inert || !METALS[m].ion) continue;
+        if ((c[METALS[m].ion] || 0) > 5e-4 && METALS[m].E0 > METALS[eff].E0 + 0.01 && (!best || METALS[m].E0 > METALS[best].E0)) best = m;
+      }
+      if (!best) break; el.coat = best;
+    }
+  }
+}
+function elState(S, el) {
+  if (el.inert) return { immersed: false, inert: true, b: null };
+  const b = el.slot ? byId(S, el.slot.beaker) : null;
+  if (!b || b.vol < MINV) return { immersed: false, b: b || null };
+  if (!el.coat && (el.dm || 0) <= -CAP * 0.999) return { immersed: false, consumed: true, b };
+  const c = concs(b), I = ionicStrength(c);
+  let r = I < 1e-4 ? 5e4 : 0.2 + 0.1 / (I + 0.01);
+  if (METALS[el.metal].graphite) {
+    // électrode inerte : potentiel imposé par le couple Fe³⁺/Fe²⁺ (Nernst) ; sans ce couple, aucune réaction possible
+    const fe3 = c['Fe3+'] || 0, fe2 = c['Fe2+'] || 0, ill = fe3 < 1e-4 && fe2 < 1e-4;
+    const E = E_FE3_FE2 + 0.0592 * Math.log10(Math.max(fe3, 1e-4) / Math.max(fe2, 1e-3));
+    return { immersed: true, b, E, eff: 'C', cion: fe3, ill, r: ill ? 5e4 : r, I, c, graphite: true };
+  }
+  const eff = METALS[el.coat || el.metal], cion = c[eff.ion] || 0;
+  const cc = Math.max(cion, 1e-4);
+  const E = eff.E0 + 0.0592 / eff.n * Math.log10(cc);
+  // zinc au contact direct des ions Fe³⁺ : les électrons partent directement vers les ions, la lame ne débite presque plus dans le fil
+  const direct = el.metal === 'Zn' && (c['Fe3+'] || 0) > 1e-3;
+  if (direct) r *= 400;
+  return { immersed: true, b, E, eff: eff.sym, cion, ill: cion < 1e-4, r, I, c, direct };
+}
+function bridgeInfo(S, br) {
+  const ba = br.a.slot && byId(S, br.a.slot.beaker), bb = br.b.slot && byId(S, br.b.slot.beaker);
+  const sa = ba && ba.vol >= MINV ? ba : null, sb = bb && bb.vol >= MINV ? bb : null;
+  const info = { sa: sa && sa.id, sb: sb && sb.id, R: null, linked: false, blocked: false };
+  if (!br.fill || !sa || !sb || sa === sb) return info;
+  const I = ionicStrength(br.fill.ions);
+  let R = I < 1e-4 ? 2e4 : 1 + 0.5 / (I + 1e-4);
+  const ca = concs(sa), cb = concs(sb), f = br.fill.ions;
+  if ((f['Cl-'] > 0.01 && ((ca['Ag+'] || 0) > 1e-3 || (cb['Ag+'] || 0) > 1e-3)) ||
+      (f['Ag+'] > 0.01 && ((ca['Cl-'] || 0) > 1e-3 || (cb['Cl-'] || 0) > 1e-3))) { R *= 1e5; info.blocked = true; }
+  info.ready = !info.blocked && R < 1000;
+  info.R = S.lockBridge ? 1e9 : R; info.linked = !S.lockBridge && R < 1000;
+  return info;
+}
+
+/* ---------- circuit : analyse nodale ---------- */
+function solveMNA(n, stamps, inj) {
+  const M = Array.from({ length: n }, () => new Float64Array(n + 1));
+  for (const [a, b, g] of stamps) {
+    if (a >= 0) M[a][a] += g; if (b >= 0) M[b][b] += g;
+    if (a >= 0 && b >= 0) { M[a][b] -= g; M[b][a] -= g; }
+  }
+  for (const [i, I] of inj) if (i >= 0) M[i][n] += I;
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    const t = M[c]; M[c] = M[p]; M[p] = t;
+    const d = M[c][c];
+    for (let r = c + 1; r < n; r++) { const f = M[r][c] / d; if (f !== 0) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const x = new Array(n);
+  for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
+  return x;
+}
+function uf() {
+  const p = new Map();
+  const f = k => { if (!p.has(k)) p.set(k, k); while (p.get(k) !== k) { p.set(k, p.get(p.get(k))); k = p.get(k); } return k; };
+  return { find: f, union: (a, b) => { p.set(f(a), f(b)); } };
+}
+
+function analyze(S) {
+  updateSoaking(S); updateCoats(S);
+  const A = { el: {}, bc: {}, bridge: {}, volts: {}, motors: {}, wireI: {}, bridgeI: {}, wired: new Set(), active: [], maxI: 0 };
+  const beakers = S.objs.filter(o => o.type === 'beaker'), electrodes = S.objs.filter(o => o.type === 'electrode' && !o.inert);
+  const bridges = S.objs.filter(o => o.type === 'bridge'), volts = S.objs.filter(o => o.type === 'voltmeter'), motors = S.objs.filter(o => o.type === 'motor');
+  const W = S.wires.filter(w => w.a && w.b);
+  for (const b of beakers) A.bc[b.id] = concs(b);
+  for (const w of S.wires) { if (w.a) A.wired.add(w.a); if (w.b) A.wired.add(w.b); }
+  for (const e of electrodes) A.el[e.id] = elState(S, e);
+  for (const br of bridges) A.bridge[br.id] = bridgeInfo(S, br);
+
+  // réseaux électrique et ionique
+  const en = uf(), io = uf();
+  for (const w of W) en.union(w.a, w.b);
+  for (const br of bridges) { const i = A.bridge[br.id]; if (i.linked) io.union(i.sa, i.sb); }
+  A.net = k => en.find(k); A.ion = k => io.find(k);
+
+  // nœuds
+  const idx = new Map(); let n = 0; const node = k => { if (!idx.has(k)) idx.set(k, n++); return idx.get(k); };
+  for (const o of S.objs) for (const t of (TERMS[o.type] || [])) node('T:' + o.id + ':' + t);
+  for (const b of beakers) node('S:' + b.id);
+  const stamps = [], inj = [];
+  for (const e of electrodes) {
+    const s = A.el[e.id]; if (!s.immersed) continue;
+    const nS = node('S:' + s.b.id), nM = node('T:' + e.id + ':t'), g = 1 / s.r;
+    stamps.push([nS, nM, g]); inj.push([nM, s.E * g], [nS, -s.E * g]);
+  }
+  for (const v of volts) stamps.push([node('T:' + v.id + ':p'), node('T:' + v.id + ':c'), 1e-7]);
+  for (const w of W) stamps.push([node('T:' + w.a), node('T:' + w.b), GWIRE]);
+  for (const br of bridges) { const i = A.bridge[br.id]; if (i.R != null) stamps.push([node('S:' + i.sa), node('S:' + i.sb), 1 / i.R]); }
+  for (let i = 0; i < n; i++) stamps.push([i, -1, GMIN]);
+  const MP = MOTOR;
+  const solveWith = st0 => {
+    const st = stamps.slice(), ij = inj.slice();
+    for (const m of motors) {
+      const a = node('T:' + m.id + ':a'), k = node('T:' + m.id + ':b'), sg = st0[m.id] || 0;
+      if (sg) { const g = 1 / MP.R, off = sg * MP.vs; st.push([a, k, g]); ij.push([a, g * off], [k, -g * off]); } else st.push([a, k, 1e-9]);
+    }
+    return solveMNA(n, st, ij);
+  };
+  const Vk = (x, k) => x[idx.get(k)];
+  const Vd = (x, m) => Vk(x, 'T:' + m.id + ':a') - Vk(x, 'T:' + m.id + ':b');
+  let stt = {}, x = solveWith(stt);
+  const voc = {}; for (const m of motors) voc[m.id] = Vd(x, m);
+  for (let it = 0; it < 10; it++) {
+    const nx = {}; let same = true;
+    for (const m of motors) { const v = Vd(x, m); nx[m.id] = v > MP.vs ? 1 : v < -MP.vs ? -1 : 0; if (nx[m.id] !== (stt[m.id] || 0)) same = false; }
+    if (same) break; stt = nx; x = solveWith(stt);
+  }
+  for (const m of motors) { const sg = stt[m.id] || 0; if (sg && Math.abs(Vd(x, m)) <= MP.vs) { stt[m.id] = 0; x = solveWith(stt); } }
+
+  for (const v of volts) A.volts[v.id] = Vk(x, 'T:' + v.id + ':p') - Vk(x, 'T:' + v.id + ':c');
+  for (const m of motors) {
+    const sg = stt[m.id] || 0, vd = Vd(x, m), I = sg ? (vd - sg * MP.vs) / MP.R : 0;
+    A.motors[m.id] = { V: vd, I, voc: voc[m.id], on: Math.abs(I) > 1e-4, dir: I > 0 ? 1 : I < 0 ? -1 : 0, speed: clamp(Math.abs(I) / MP.Imax, 0, 1), vs: MP.vs };
+  }
+  for (const w of W) { const I = (Vk(x, 'T:' + w.a) - Vk(x, 'T:' + w.b)) * GWIRE; A.wireI[w.id] = I; A.maxI = Math.max(A.maxI, Math.abs(I)); }
+  for (const e of electrodes) {
+    const s = A.el[e.id]; if (!s.immersed) { s.I = 0; continue; }
+    s.I = (Vk(x, 'S:' + s.b.id) + s.E - Vk(x, 'T:' + e.id + ':t')) / s.r; // >0 : réduction (cathode)
+    s.VM = Vk(x, 'T:' + e.id + ':t');
+    if (Math.abs(s.I) > 1e-8) A.active.push(e.id);
+  }
+  for (const br of bridges) { const i = A.bridge[br.id]; A.bridgeI[br.id] = i.R != null ? (Vk(x, 'S:' + i.sa) - Vk(x, 'S:' + i.sb)) / i.R : 0; }
+  return A;
+}
+
+/* ---------- équations ---------- */
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function halfEq(m, dir) {
+  const M = METALS[m], e = M.n === 1 ? 'e⁻' : M.n + ' e⁻', ion = IONS[M.ion].label + '(aq)';
+  return dir === 'ox' ? `${M.sym}(s) → ${ion} + ${e}` : `${ion} + ${e} → ${M.sym}(s)`;
+}
+function overallEq(ma, mc) {
+  const a = METALS[ma], c = METALS[mc], L = a.n * c.n / gcd(a.n, c.n), na = L / a.n, nc = L / c.n, co = k => k === 1 ? '' : k;
+  return `${co(na)}${a.sym}(s) + ${co(nc)}${IONS[c.ion].label}(aq) → ${co(na)}${IONS[a.ion].label}(aq) + ${co(nc)}${c.sym}(s)`;
+}
+
+/* ---------- diagnostic ---------- */
+function diagnose(S, A) {
+  const STEP = new Set(['salt-dry', 'no-bridge', 'bridge-ends', 'bridge-dry', 'volt-half', 'el-unwired', 'motor-half', 'el-free', 'motor-dead', 'el-dry']);
+  const out = [], push = (id, sev, title, hints, focus, kind) => out.push({ id, sev, title, hints, focus: focus || [], kind: kind || (STEP.has(id) ? 'step' : 'mistake') });
+  const beakers = S.objs.filter(o => o.type === 'beaker'), electrodes = S.objs.filter(o => o.type === 'electrode' && !o.inert);
+  const bridges = S.objs.filter(o => o.type === 'bridge'), volts = S.objs.filter(o => o.type === 'voltmeter'), motors = S.objs.filter(o => o.type === 'motor');
+  const W = S.wires.filter(w => w.a && w.b);
+  const sym = e => METALS[e.coat || e.metal].sym;
+  const wiredT = (o, ts) => ts.filter(t => A.wired.has(o.id + ':' + t)).length;
+
+  // 1. préparation des solutions
+  const dry = beakers.filter(b => b.vol <= 0 && Object.keys(b.solids).length);
+  if (dry.length) push('salt-dry', 'error', 'Du sel sans eau', [
+    'Un de tes béchers contient du sel solide. Qu’est-ce qui manque pour obtenir une solution ?',
+    'Il manque le solvant dans ce bécher : va chercher l’eau distillée dans le tiroir.',
+    'Un sel ne conduit le courant que lorsque ses ions sont libres de se déplacer. Ajoute de l’eau distillée dans le bécher, puis clique sur « Homogénéiser » pour dissoudre le sel.'], dry.map(b => b.id));
+  const used = b => S.objs.some(o => (o.type === 'electrode' && o.slot && o.slot.beaker === b.id) || (o.type === 'bridge' && ((o.a.slot && o.a.slot.beaker === b.id) || (o.b.slot && o.b.slot.beaker === b.id))));
+  const und = beakers.filter(b => b.vol > 0 && Object.keys(b.solids).length);
+  if (und.length) push('salt-undissolved', 'error', 'Le sel n’est pas dissous', [
+    'Regarde le fond de tes béchers : le sel est-il vraiment « dans » la solution ?',
+    'Le solide est resté au fond. Pour le dissoudre, il faut mélanger : sélectionne le bécher et regarde les boutons au-dessus de la paillasse.',
+    'Tant que le sel reste solide, il n’y a pas d’ions libres dans l’eau. Sélectionne le bécher et clique sur « Homogénéiser » : le sel se dissocie alors en ions.'], und.map(b => b.id), und.some(used) ? 'mistake' : 'step');
+  const noion = beakers.filter(b => b.vol > 0 && ionicStrength(A.bc[b.id]) < 1e-4 && !Object.keys(b.solids).length && used(b));
+  if (noion.length) {
+    push('no-ions', 'error', 'L’eau pure conduit très mal', [
+      'Un de tes béchers contient de l’eau, avec une électrode ou un pont dedans. L’eau distillée est-elle bonne conductrice ?',
+      'L’eau distillée contient presque pas d’ions. Qu’est-ce qu’il faut y ajouter ?',
+      'Il faut y dissoudre un sel, pour que des ions puissent transporter les charges.'], noion.map(b => b.id), 'mistake');
+  }
+  const ppt = beakers.filter(b => (b.ppt.AgCl || 0) > 0);
+  if (ppt.length) push('ppt', 'warn', 'Un précipité blanc s’est formé', [
+    'Un solide blanc est apparu dans un bécher. Qu’as-tu mélangé ?',
+    'Deux ions de ce bécher s’attirent trop fort pour rester dissous ensemble.',
+    'Ag⁺(aq) + Cl⁻(aq) → AgCl(s).'], ppt.map(b => b.id));
+  const mixed = beakers.filter(b => b.hand && MIXK.filter(i => (A.bc[b.id][i] || 0) > 0.01).length >= 2);
+  if (mixed.length) push('mixed', 'error', 'Des solutions ont été mélangées', [
+    'Regarde le contenu d’un de tes béchers : y a-t-il plus d’un métal en solution ?',
+    'Dans une demi-pile, l’oxydant et le réducteur de l’autre couple ne doivent pas se rencontrer.',
+    'Si on mélange, l’oxydant réagit directement avec le réducteur, sans passer par le fil : l’énergie est perdue sous forme de chaleur et aucun courant n’est utilisable. Il faut deux compartiments séparés.'], mixed.map(b => b.id));
+  const znFe = electrodes.filter(e => A.el[e.id] && A.el[e.id].direct);
+  if (znFe.length) push('zn-fe3', 'error', 'Le zinc touche directement les ions Fe³⁺', [
+    'Observe la lame de zinc et la couleur de la solution. Que se passe-t-il ?',
+    'Les ions Fe³⁺ captent les électrons directement sur la lame de zinc.',
+    'Attention, il n’est pas souhaité de faire se rencontrer directement les ions Fe³⁺(aq) et le Zn(s) : les électrons ne passent plus par le fil et l’énergie est perdue.'], znFe.map(e => e.id), 'mistake');
+
+  // 2. électrodes
+  const freeW = electrodes.filter(e => !e.slot && A.wired.has(e.id + ':t'));
+  if (freeW.length) push('el-free', 'error', 'Une électrode n’est pas plongée', [
+    'Une électrode est reliée au circuit mais pose sur la paillasse. Où doit être un métal pour réagir avec sa solution ?',
+    'Accroche l’électrode à l’un des points d’ancrage du bord d’un bécher.',
+    'Le métal doit tremper dans la solution : la réaction d’oxydoréduction se passe à l’interface entre le métal et la solution.'], freeW.map(e => e.id));
+  const emptyE = electrodes.filter(e => e.slot && A.el[e.id] && !A.el[e.id].immersed);
+  if (emptyE.length) push('el-dry', 'error', 'Électrode dans un bécher vide', [
+    'Une électrode est accrochée à un bécher. Est-elle en contact avec un liquide ?',
+    'Le bécher est vide ou presque : le liquide n’atteint pas la lame.',
+    'Prépare d’abord la solution dans ce bécher (assez d’eau + sel dissous), puis replonge l’électrode.'], emptyE.map(e => e.id));
+  const coated = electrodes.filter(e => e.coat);
+  if (coated.length) {
+    const e = coated[0], from = METALS[e.metal], to = METALS[e.coat];
+    push('el-coated', 'error', 'Une électrode s’est recouverte d’un dépôt', [
+      'Regarde la couleur de la partie immergée de ta lame : elle a changé. Que s’est-il passé à sa surface ?',
+      `La lame de ${from.name} a été plongée dans une solution qui contient des ions ${IONS[to.ion].label}. Compare les deux couples dans le tableau des potentiels.`,
+      `Réaction directe spontanée : ${overallEq(e.metal, e.coat)}. Le ${to.name} solide (orange) se dépose sur la lame : les électrons passent directement du ${from.name} aux ions ${IONS[to.ion].label}, sans passer par un fil. Nettoie la lame (bouton « Nettoyer la lame ») et plonge-la dans une solution de ses propres ions.`], coated.map(x => x.id));
+  }
+  const wrongSol = electrodes.filter(e => { const s = A.el[e.id]; return s && s.immersed && s.ill && !e.coat && ionicStrength(s.c) >= 1e-4; });
+  const wrongC = wrongSol.filter(e => METALS[e.metal].graphite);
+  if (wrongC.length) push('el-wrong', 'error', 'Demi-pile incomplète', [
+    'L’électrode de graphite est inerte : peut-elle réagir avec la solution où elle trempe ?',
+    'Le graphite conduit les électrons, mais il faut dans la solution une espèce capable de les capter.',
+    'Plonge l’électrode de graphite dans une solution contenant un oxydant.'], wrongC.map(x => x.id));
+  else if (wrongSol.length) {
+    const e = wrongSol[0], m = METALS[e.metal];
+    push('el-wrong', 'error', 'Demi-pile incomplète', [
+      'Compare le métal de chaque électrode avec la solution dans laquelle elle trempe. Sont-ils du même élément ?',
+      'Une demi-pile est un couple : le métal ET sa forme oxydée en solution.',
+      `Pour l’électrode de ${m.name}, il faut des ions ${IONS[m.ion].label} : dissous du ${SALTS[m.salt].name} (${SALTS[m.salt].formula}) dans le bécher.`], wrongSol.map(x => x.id));
+  }
+  const both = beakers.filter(b => electrodes.filter(e => e.slot && e.slot.beaker === b.id).length >= 2);
+  if (both.length) push('two-in-one', 'warn', 'Deux électrodes dans le même bécher', [
+    'Combien de compartiments y a-t-il dans ta pile ?',
+    'Une pile comporte deux demi-piles séparées.',
+    'Avec les deux métaux dans la même solution, il n’y a plus de séparation entre l’oxydant et le réducteur. Place chaque électrode dans son propre bécher.'], both.map(b => b.id));
+
+  // 3. pont salin et liaison des solutions
+  const emptyBr = bridges.filter(br => !br.fill && br.a.slot && br.b.slot);
+  if (emptyBr.length) push('bridge-empty', 'error', 'Pont salin vide', [
+    'Regarde l’aspect de ton pont salin. Contient-il quelque chose ?',
+    'Un pont salin doit contenir une solution d’électrolyte. Comment l’en remplir ?',
+    'Un pont salin vide ne sert à rien.'], emptyBr.map(b => b.id), 'mistake');
+  const ebk = [...new Set(electrodes.filter(e => A.el[e.id] && A.el[e.id].immersed).map(e => A.el[e.id].b.id))];
+  const anyWire = W.length > 0;
+  if (ebk.length >= 2 && anyWire) {
+    const linked = ebk.every(b => A.ion(b) === A.ion(ebk[0]));
+    if (!linked) {
+      const tried = bridges.filter(br => br.a.slot || br.b.slot);
+      const dryB = bridges.filter(br => !br.fill && (br.a.slot || br.b.slot) && !(br.a.slot && br.b.slot));
+      const ends = bridges.filter(br => br.fill && !(A.bridge[br.id].sa && A.bridge[br.id].sb && A.bridge[br.id].sa !== A.bridge[br.id].sb));
+      const block = bridges.filter(br => A.bridge[br.id].blocked);
+      if (block.length) push('bridge-agcl', 'error', 'Le pont est bouché', [
+        'Compare la composition du pont avec celle de la solution où il plonge.',
+        'Un des ions du pont forme un solide avec un ion du bécher.',
+        'Cl⁻ du pont + Ag⁺ du bécher donnent AgCl(s) qui bouche le pont. Choisis un autre électrolyte pour imbiber le pont, par exemple NaCl.'], block.map(b => b.id));
+      else if (dryB.length) push('bridge-dry', 'error', 'Le pont est sec', [
+        'Regarde l’aspect de ton pont salin. Est-il prêt à laisser passer des ions ?',
+        'Un pont salin contient une solution d’électrolyte. Comment peut-on l’en remplir ? Observe ses deux extrémités.',
+        'Plonge les deux extrémités du pont dans une même solution d’un sel qui ne réagit pas avec tes électrodes (par exemple NaCl). Quand il est imbibé, il change d’aspect. Place ensuite chaque extrémité dans un compartiment différent.'], dryB.map(b => b.id));
+      else if (tried.length && ends.length) push('bridge-ends', 'error', 'Le pont ne relie pas deux solutions', [
+        'Où sont les deux extrémités de ton pont salin ?',
+        'Pour relier deux solutions, il faut qu’une extrémité trempe dans chacune.',
+        'Place une extrémité du pont dans chaque bécher des demi-piles, en les accrochant à un point d’ancrage libre.'], ends.map(b => b.id));
+      else push('no-bridge', 'error', 'Les solutions ne sont pas reliées', [
+        'Les fils relient les électrodes : les électrons peuvent circuler dans le métal. Et dans les solutions, que se passe-t-il ?',
+        'Pour que le circuit soit fermé, des ions doivent pouvoir passer d’un bécher à l’autre. Quel objet du tiroir sert à ça ?',
+        'Utilise le pont salin : il doit contenir un électrolyte et tremper dans les deux béchers.'], ebk);
+    }
+  }
+
+  // 4. câblage
+  for (const v of volts) {
+    const nW = wiredT(v, ['p', 'c']);
+    if (nW === 1) push('volt-half', 'warn', 'Le voltmètre n’est branché que d’un côté', [
+      'Regarde les bornes de ton voltmètre. Combien de fils y sont reliés ?',
+      'Pour mesurer une tension, il faut relier les deux bornes du voltmètre.',
+      'Relie la borne V à une électrode et la borne COM à l’autre : le voltmètre mesure la différence de potentiel entre les deux.'], [v.id]);
+  }
+  const unw = electrodes.filter(e => A.el[e.id] && A.el[e.id].immersed && !A.wired.has(e.id + ':t'));
+  if (unw.length && S.wires.length) push('el-unwired', 'warn', 'Une électrode n’est reliée à rien', [
+    'Toutes tes électrodes plongées sont-elles reliées au circuit ?',
+    'Une électrode non reliée ne peut ni recevoir ni fournir d’électrons.',
+    'Branche un fil à pince crocodile sur la borne de cette électrode, puis relie-le à l’instrument.'], unw.map(e => e.id));
+  for (const v of volts) {
+    const r = A.volts[v.id];
+    if (wiredT(v, ['p', 'c']) === 2 && r < -0.02) {
+      const ep = electrodes.filter(e => A.el[e.id].immersed && A.net(e.id + ':t') === A.net(v.id + ':c'));
+      push('volt-neg', 'warn', 'La tension affichée est négative', [
+        'Le signe a une signification. Que te dit-il sur la façon dont tu as branché le voltmètre ?',
+        'Le voltmètre mesure V(borne V) − V(borne COM). Un signe − veut dire que ta borne V est reliée à l’électrode au potentiel le plus bas.',
+        `Inverse les deux fils : la borne V doit aller vers le pôle + (l’électrode qui reçoit les électrons)${ep[0] ? ', ici l’électrode de ' + sym(ep[0]) : ''}.`], [v.id]);
+    }
+  }
+  const shorted = W.filter(w => w.a.endsWith(':t') && w.b.endsWith(':t') && Math.abs(A.wireI[w.id]) > 0.05);
+  if (shorted.length) push('short', 'warn', 'Court-circuit', [
+    'Un fil relie directement deux électrodes. Quelle conséquence ?',
+    'Sans récepteur sur le trajet, le courant n’est limité que par la pile elle-même.',
+    'Insère un récepteur (l’ampoule) entre les deux électrodes, au lieu de les relier directement : sinon la pile s’épuise très vite.'], shorted.flatMap(w => [w.a.split(':')[0], w.b.split(':')[0]]));
+  for (const m of motors) {
+    const nW = wiredT(m, ['a', 'b']), M = A.motors[m.id];
+    if (nW === 1) push('motor-half', 'warn', 'L’ampoule n’est branchée que d’un côté', [
+      'Pour qu’un courant circule dans l’ampoule, que faut-il ?',
+      'Un courant circule dans une boucle fermée : il doit entrer par une borne de l’ampoule et ressortir par l’autre.',
+      'Relie les deux bornes de l’ampoule (les languettes dorées) à la pile, avec deux fils.'], [m.id]);
+    else if (nW === 2 && !M.on && Math.abs(M.voc) > 0.05 && Math.abs(M.voc) < M.vs) push('motor-weak', 'error', 'La tension est trop faible pour l’ampoule', [
+      'L’ampoule a besoin d’une tension minimale pour s’allumer. Qu’est-ce qui peut la diminuer ?',
+      `Elle s’allume à partir de ${String(M.vs).replace('.', ',')} V environ. Qu’est-ce qui peut diminuer la tension de ta pile ?`,
+      'Vérifie les concentrations des solutions : une solution trop diluée ou un contact mal fait diminue la tension disponible.'], [m.id]);
+  }
+  for (const m of motors) {
+    const M = A.motors[m.id];
+    if (wiredT(m, ['a', 'b']) === 2 && !M.on && Math.abs(M.voc) <= 0.05 && !out.some(i => i.sev === 'error'))
+      push('motor-dead', 'warn', 'Aucune tension aux bornes de l’ampoule', [
+        'L’ampoule est branchée, mais rien ne l’allume. Les deux demi-piles sont-elles complètes ?',
+        'Vérifie que chaque électrode trempe dans la solution de ses propres ions.',
+        'La pile ne débite pas : revois les solutions, les électrodes et le pont, puis reviens à l’ampoule.'], [m.id]);
+  }
+
+  // 5. pistes d’amélioration (pas de problème bloquant)
+  const blocking = out.some(i => i.sev === 'error' || i.sev === 'warn');
+  if (!blocking) {
+    const rv = volts.map(v => A.volts[v.id]).find(r => r > 0.2);
+    if (rv !== undefined) {
+      const anode = electrodes.find(e => A.el[e.id].immersed && A.el[e.id].E === Math.min(...electrodes.filter(q => A.el[q.id].immersed).map(q => A.el[q.id].E)));
+      const cath = electrodes.find(e => A.el[e.id].immersed && A.el[e.id].E === Math.max(...electrodes.filter(q => A.el[q.id].immersed).map(q => A.el[q.id].E)));
+      if (anode && cath && electrodes.filter(e => A.el[e.id].immersed).length === 2 && METALS[anode.coat || anode.metal].E0 !== undefined && METALS[cath.coat || cath.metal].E0 !== undefined && !METALS[cath.metal].graphite && !METALS[anode.metal].graphite) {
+        const ma = METALS[anode.coat || anode.metal], mc = METALS[cath.coat || cath.metal], th = mc.E0 - ma.E0;
+        if (Math.abs(rv - th) > 0.004) push('imp-conc', 'improve', 'Ta tension n’est pas exactement la valeur standard', [
+          `ΔE° = E°(${mc.sym}) − E°(${ma.sym}) = ${th.toFixed(2).replace('.', ',')} V. Ta mesure est de ${rv.toFixed(2).replace('.', ',')} V.`,
+          'L’écart vient des concentrations : la valeur standard suppose 1 mol/L dans chaque compartiment.',
+          'Teste l’influence de la concentration : dilue ou concentre l’une des solutions et observe la tension.']);
+      }
+    }
+    for (const br of bridges) if (br.fill && MIXK.some(i => (br.fill.ions[i] || 0) > 0.01))
+      push('imp-bridge', 'improve', 'Un électrolyte plus neutre pour le pont', [
+        'Ton pont contient des ions métalliques.',
+        'Ces ions pourraient réagir avec les électrodes ou polluer les solutions.',
+        'On préfère un électrolyte dont les ions ne réagissent pas avec les électrodes : par exemple NaCl.']);
+  }
+  return out;
+}
+
+
+/* ---------- évolution au cours du temps ---------- */
+const zsum = d => { let q = 0; for (const k in d) q += IONS[k].z * d[k]; return q; };
+function step(S, A, dt) {
+  const beakers = S.objs.filter(o => o.type === 'beaker'), d = {};
+  for (const b of beakers) d[b.id] = {};
+  let active = false;
+  for (const e of S.objs) if (e.type === 'electrode') {
+    const s = A.el[e.id]; if (!s || !s.immersed || Math.abs(s.I) < 1e-6) continue;
+    if (s.graphite) {
+      // Fe³⁺ + e⁻ → Fe²⁺ (cathode) ou Fe²⁺ → Fe³⁺ + e⁻ (anode) ; le graphite ne change pas
+      const b = s.b, dn0 = Math.abs(s.I) / FARADAY * ACC * dt, from = s.I > 0 ? 'Fe3+' : 'Fe2+', to = s.I > 0 ? 'Fe2+' : 'Fe3+';
+      const dn = Math.min(dn0, b.ions[from] || 0); if (dn <= 0) continue;
+      b.ions[from] -= dn; b.ions[to] = (b.ions[to] || 0) + dn;
+      d[b.id][from] = (d[b.id][from] || 0) - dn; d[b.id][to] = (d[b.id][to] || 0) + dn; active = true; continue;
+    }
+    const eff = METALS[e.coat || e.metal], dn0 = Math.abs(s.I) / (eff.n * FARADAY) * ACC * dt, b = s.b;
+    if (s.I > 0) { const dn = Math.min(dn0, b.ions[eff.ion] || 0); if (dn <= 0) continue; b.ions[eff.ion] -= dn; e.dm = (e.dm || 0) + dn; d[b.id][eff.ion] = (d[b.id][eff.ion] || 0) - dn; active = true; }
+    else { const dn = Math.min(dn0, Math.max(0, CAP + (e.dm || 0))); if (dn <= 0) continue; b.ions[eff.ion] = (b.ions[eff.ion] || 0) + dn; e.dm = (e.dm || 0) - dn; d[b.id][eff.ion] = (d[b.id][eff.ion] || 0) + dn; active = true; }
+  }
+  // réaction directe : lame recouverte de métal plus noble, sans fil
+  for (const e of S.objs) if (e.type === 'electrode' && e.coat && e.slot) {
+    const b = byId(S, e.slot.beaker); if (!b || b.vol < MINV) continue;
+    const ci = METALS[e.coat].ion, oi = METALS[e.metal].ion, dn = Math.min(b.ions[ci] || 0, DIRECT * dt); if (dn <= 1e-12) continue;
+    b.ions[ci] -= dn; b.ions[oi] = (b.ions[oi] || 0) + dn; e.dm = (e.dm || 0) + dn;
+    d[b.id][ci] = (d[b.id][ci] || 0) - dn; d[b.id][oi] = (d[b.id][oi] || 0) + dn; active = true;
+  }
+  // réaction directe : Zn(s) + 2 Fe³⁺(aq) → Zn²⁺(aq) + 2 Fe²⁺(aq), sans fil
+  for (const e of S.objs) if (e.type === 'electrode' && e.metal === 'Zn' && e.slot) {
+    const s = A.el[e.id]; if (!s || !s.immersed || !s.direct) continue;
+    const b = s.b, dn = Math.min((b.ions['Fe3+'] || 0) / 2, DIRECT * dt, Math.max(0, CAP + (e.dm || 0))); if (dn <= 1e-12) continue;
+    b.ions['Fe3+'] -= 2 * dn; b.ions['Fe2+'] = (b.ions['Fe2+'] || 0) + 2 * dn; b.ions['Zn2+'] = (b.ions['Zn2+'] || 0) + dn; e.dm = (e.dm || 0) - dn;
+    d[b.id]['Fe3+'] = (d[b.id]['Fe3+'] || 0) - 2 * dn; d[b.id]['Fe2+'] = (d[b.id]['Fe2+'] || 0) + 2 * dn; d[b.id]['Zn2+'] = (d[b.id]['Zn2+'] || 0) + dn; active = true;
+  }
+  // neutralisation par les ions du pont : anions vers le bécher qui s'est chargé +, cations vers celui qui s'est chargé −
+  for (const b of beakers) {
+    const Q = zsum(d[b.id]); if (Math.abs(Q) < 1e-12) continue;
+    const br = S.objs.find(o => o.type === 'bridge' && o.fill && A.bridge[o.id] && A.bridge[o.id].linked && (A.bridge[o.id].sa === b.id || A.bridge[o.id].sb === b.id));
+    if (!br) continue;
+    const want = Q > 0 ? -1 : 1, fi = Object.keys(br.fill.ions).filter(k => Math.sign(IONS[k].z * (/\+$/.test(k) ? 1 : -1)) === want && br.fill.ions[k] > 1e-6);
+    const tot = fi.reduce((a, k) => a + br.fill.ions[k] * IONS[k].z, 0); if (!fi.length || tot <= 0) continue;
+    for (const k of fi) { const dn = Math.abs(Q) * (br.fill.ions[k] * IONS[k].z / tot) / IONS[k].z; b.ions[k] = (b.ions[k] || 0) + dn; d[b.id][k] = (d[b.id][k] || 0) + dn; }
+  }
+  for (const b of beakers) {
+    b.tr = b.tr || {};
+    for (const k of new Set([...Object.keys(b.tr), ...Object.keys(d[b.id])])) {
+      b.tr[k] = (b.tr[k] || 0) * 0.82 + ((d[b.id][k] || 0) / dt) * 0.18;
+      if (Math.abs(b.tr[k]) < 1e-8) delete b.tr[k];
+    }
+    for (const k of Object.keys(b.ions)) if (b.ions[k] < 1e-12) delete b.ions[k];
+  }
+  return active;
+}
+function trend(b, k) { const r = (b.tr || {})[k] || 0; return r > 4e-6 ? 1 : r < -4e-6 ? -1 : 0; }
+
+/* ---------- montages prédéfinis ---------- */
+function scenario(S, name) {
+  S.objs = []; S.wires = []; S.next = 1;
+  if (name === 'start') {
+    return S;
+  }
+  if (name === 'pile') {
+    const b1 = add(S, 'beaker', 150, 600), b2 = add(S, 'beaker', 430, 600), b3 = add(S, 'beaker', 710, 600);
+    for (const [b, salt] of [[b1, 'ZnSO4'], [b2, 'Fe2SO43'], [b3, 'NaCl']]) { addSolution(b, salt, 100); stir(b); }
+    const ez = add(S, 'electrode', 0, 0, { metal: 'Zn', slot: { beaker: b1.id, i: 1 } });
+    const ec = add(S, 'electrode', 0, 0, { metal: 'C', slot: { beaker: b2.id, i: 1 } });
+    const br = add(S, 'bridge', 400, 440, { a: { x: 0, y: 0, slot: { beaker: b1.id, i: 2 } }, b: { x: 0, y: 0, slot: { beaker: b2.id, i: 0 } } });
+    br.fill = { ions: concs(b3), label: 'NaCl' };
+    const m = add(S, 'motor', 1000, 330);
+    addWire(S, ec.id + ':t', m.id + ':a'); addWire(S, ez.id + ':t', m.id + ':b');
+    return S;
+  }
+  return S;
+}
+
+const API = { CAP, IONS, METALS, SALTS, SALT_ORDER, TERMS, BW, BH, SLOT_DX, EL_BOT, ACC, step, trend, addSolution, DOSE, WATER_STEP, MAXV, MINV, MOTOR, WIRE_COLORS,
+  byId, newState, add, slotPos, elPos, endPos, termPos, slotTaken, nearestSlot, removeObj, addWire, addFreeWire, wireEnd, nearestTerm, attachWire,
+  concs, ionicStrength, addWater, addSalt, stir, emptyBeaker, pour, fillLabel, updateSoaking, updateCoats,
+  analyze, diagnose, halfEq, overallEq, scenario, bridgeInfo, elState };
+root.PILE = API;
+if (typeof module !== 'undefined') module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+const P = window.PILE, $ = s => document.querySelector(s);
+const svg = $('#bench'), scene = $('#scene'), overlay = $('#overlay'), pane = $('#pane'), selbar = $('#selbar'), toastEl = $('#toast');
+const S = P.newState(); P.scenario(S, 'start');
+const IONCOL = { 'Fe3+': '#c8641e', 'Cu2+': '#2f7fd0', 'Zn2+': '#7b8fa6', 'Fe2+': '#4fa24a', 'Ag+': '#aeb7c2', 'K+': '#9a5fd0', 'Na+': '#e08a2c', 'NO3-': '#2b56c6', 'SO42-': '#b8861a', 'Cl-': '#1f9d6a' };
+const MAXB = 4, LIM = { electrode: 6, bridge: 2, motor: 1, wire: 8 };
+const HW = P.BW / 2, ELB = P.EL_BOT, VH = 820;
+const ui = { sel: null, mode: null, micro: false, loupe: false, lt: {}, hoverBeaker: null, hoverSlot: null, hoverTerm: null, showSlots: false, focus: [],
+  wire: null, drag: null, stir: null, flash: {}, poles: false, spin: {}, seenMist: new Set(), adhoc: [], dirty: true, openCh: null, resetArm: 0,
+  runT: 0, ans: {}, q2: {}, qr: {}, qz: {}, qa: { c: { role: '', r: { t: '', s: '', e: '' }, p: { t: '', s: '', e: '' } }, zn: { role: '', r: { t: '', s: '', e: '' }, p: { t: '', s: '', e: '' } } }, q7: { t: '', s: '' }, ac: { anode: '', cathode: '' }, msg: {}, okq: {}, rx: { r: [{ k: '', t: '', s: '' }, { k: '', t: '', s: '' }], p: [{ k: '', t: '', s: '' }, { k: '', t: '', s: '' }], msg: '', ok: false }, tickN: 0 };
+let A = null, DX = [];
+const done = {};
+const KEY = 'labo-pile-zinc-graphite-v1';
+try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); if (d.intro) ui.introSeen = true; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ intro: true })); } catch (e) {} }
+/* ---------- utilitaires ---------- */
+const f = (v, d = 2) => { let s = (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d).replace('.', ','); return s.replace('-', '−'); };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rn = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; };
+const metalName = m => P.METALS[m].name;
+let toastT = 0;
+function toast(msg, ms) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms || 3200); }
+function svgPt(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 }; }
+function saltOf(ions) {
+  const all = Object.keys(ions).filter(k => ions[k] > 1e-4);
+  for (const drop of [[], ['Fe2+'], ['Zn2+'], ['Fe2+', 'Zn2+']]) {
+    const keys = all.filter(k => !drop.includes(k)).sort().join();
+    for (const id of P.SALT_ORDER) { const s = P.SALTS[id], sk = Object.keys(s.ions).sort().join(); if (sk && sk === keys) return id; }
+  }
+  return null;
+}
+function beakerTag(b) {
+  if (b.vol <= 0) return [Object.keys(b.solids).length ? 'sel solide' : 'vide', '', ''];
+  const V = b.vol / 1000, keys = Object.keys(b.ions).filter(k => b.ions[k] > 1e-4), bridgeOnly = k => k === 'Na+' || k === 'Cl-';
+  let l1 = 'Eau distillée', l2 = Math.round(b.vol) + ' mL';
+  if (keys.length) {
+    const core = {}; const all = keys.every(bridgeOnly);
+    keys.forEach(k => { if (all || !bridgeOnly(k)) core[k] = b.ions[k]; });
+    const id = saltOf(core);
+    if (id) { const s = P.SALTS[id], k0 = Object.keys(s.ions)[0]; l1 = s.formula; l2 = f(core[k0] / V / s.ions[k0]) + ' mol/L · ' + Math.round(b.vol) + ' mL'; }
+    else l1 = 'Mélange (' + keys.length + ' ions)';
+  } else if (b.neutral.sucre > 1e-6) { l1 = 'C₁₂H₂₂O₁₁'; l2 = f(b.neutral.sucre / V) + ' mol/L · ' + Math.round(b.vol) + ' mL'; }
+  return [l1, l2, ''];
+}
+const mixHex = (a, b, u) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A_ = p(a), B_ = p(b); return '#' + A_.map((v, i) => Math.round(v + (B_[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
+function liquidStyle(c) {
+  const fe3 = c['Fe3+'] || 0, fe2 = c['Fe2+'] || 0;
+  // Fe³⁺ : orangé ; Fe²⁺ : vert pâle. La teinte suit la proportion des deux ions.
+  if (fe3 + fe2 > 0.01) { const u = fe3 / (fe3 + fe2); return { col: mixHex('#8fcf86', '#d9822b', u), op: Math.min(0.72, 0.16 + fe3 * 0.5 + fe2 * 0.18) }; }
+  return { col: '#7fb4dc', op: 0.24 };
+}
+function bbox(o) {
+  if (o.type === 'beaker') return { x: o.x - HW - 7, y: o.y - P.BH - 8, w: P.BW + 14, h: P.BH + 40 };
+  if (o.type === 'electrode') { const p = P.elPos(S, o); return { x: p.x - 18, y: p.y - 92, w: 36, h: ELB + 100 }; }
+  if (o.type === 'motor') return { x: o.x - 66, y: o.y - 190, w: 132, h: 202 };
+  if (o.type === 'bridge') { const g = bridgeGeo(o); const x0 = Math.min(g.A.x, g.B.x) - 16, x1 = Math.max(g.A.x, g.B.x) + 16; return { x: x0, y: g.top - 14, w: x1 - x0, h: Math.max(g.A.y, g.B.y) + LEG + 5 - g.top }; }
+  return null;
+}
+/* ---------- géométrie du pont ---------- */
+const LEG = 190;
+function bridgeGeo(br) {
+  const A_ = P.endPos(S, br, 'a'), B_ = P.endPos(S, br, 'b'), top = Math.min(A_.y, B_.y) - 30;
+  const pts = [{ x: A_.x, y: A_.y + LEG }, { x: A_.x, y: top }, { x: B_.x, y: top }, { x: B_.x, y: B_.y + LEG }];
+  return { A: A_, B: B_, top, pts, d: 'M' + pts.map(p => p.x + ',' + p.y).join(' L') };
+}
+function along(pts, s) {
+  let rem = s;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (rem <= L) { const t = L ? rem / L : 0; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+    rem -= L;
+  }
+  return pts[pts.length - 1];
+}
+function plen(pts) { let L = 0; for (let i = 0; i < pts.length - 1; i++) L += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y); return L; }
+
+/* ---------- dessin ---------- */
+const glassPath = (b) => { const x0 = b.x - HW, x1 = b.x + HW, top = b.y - P.BH, bot = b.y; return `M${x0},${top} L${x0 + 4},${bot - 12} Q${x0 + 5},${bot} ${x0 + 18},${bot} L${x1 - 18},${bot} Q${x1 - 5},${bot} ${x1 - 4},${bot - 12} L${x1},${top}`; };
+const liqPath = (b, ly) => { const x0 = b.x - HW, x1 = b.x + HW, bot = b.y; return `M${x0 + 4},${ly} H${x1 - 4} V${bot - 12} Q${x1 - 5},${bot - 4} ${x1 - 18},${bot - 4} H${x0 + 18} Q${x0 + 5},${bot - 4} ${x0 + 4},${bot - 12} Z`; };
+const liqH = b => (P.BH - 16) * b.vol / P.MAXV;
+function beakerBack(b, t) {
+  const x0 = b.x - HW, top = b.y - P.BH, bot = b.y, hl = ui.hoverBeaker === b.id;
+  let s = `<ellipse cx="${b.x}" cy="${bot + 6}" rx="${HW + 8}" ry="10" fill="var(--shadow)" opacity=".55"/>`;
+  s += `<path d="${glassPath(b)}" fill="var(--glass-fill)"/>`;
+  s += `<rect data-kind="obj" data-id="${b.id}" x="${x0}" y="${top - 6}" width="${P.BW}" height="${P.BH + 8}" fill="transparent" style="cursor:grab"/>`;
+  if (hl) s += `<rect x="${x0 - 6}" y="${top - 10}" width="${P.BW + 12}" height="${P.BH + 18}" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="8 5"/>`;
+  if (b.vol > 0) { const ls = liquidStyle(A.bc[b.id] || {}), ly = bot - 4 - liqH(b); s += `<path pointer-events="none" d="${liqPath(b, ly)}" fill="${ls.col}" fill-opacity="${ls.op.toFixed(3)}"/>`; if (ui.micro && liqH(b) > 30) s += '<g pointer-events="none">' + ionDots(b, A.bc[b.id] || {}, t, liqH(b), ly) + '</g>'; const cp = S.objs.filter(o => o.type === 'electrode' && o.coat && o.slot && o.slot.beaker === b.id); if (cp.length && liqH(b) > 40) { s += '<g pointer-events="none">'; const L2 = liqH(b), dmv = Math.max(0, cp[0].dm || 0), ns = Math.min(46, Math.round(dmv * 800)), nf = Math.min(10, Math.round(dmv * 250)); for (let i = 0; i < nf; i++) { const u = frac(0.3 + i * 0.6180), v = frac(0.1 + i * 0.4142); s += `<circle cx="${(b.x - 70 + 140 * u + 4 * Math.sin(t * 0.0009 + i)).toFixed(1)}" cy="${(ly + 14 + (L2 - 40) * ((v + t * 0.00002 * (1 + u)) % 1)).toFixed(1)}" r="${(1.6 + 1.4 * frac(i * 0.37)).toFixed(1)}" fill="#d9772b" stroke="#8a4513" stroke-width=".6" opacity=".85"/>`; } for (let i = 0; i < ns; i++) { const row = Math.floor(i / 14), col = i % 14, xx = b.x - 72 + col * 11 + (row % 2) * 5 + 3 * rn(i, 3), yy2 = bot - 9 - row * 6 - 2 * rn(i, 5); s += `<circle cx="${xx.toFixed(1)}" cy="${yy2.toFixed(1)}" r="${(3 + rn(i, 7)).toFixed(1)}" fill="#d9772b" stroke="#8a4513" stroke-width=".7"/>`; } s += '</g>'; } }
+  return s;
+}
+function pill(x, y, k, small) {
+  const lab = P.IONS[k].label, cat = /\+$/.test(k), col = IONCOL[k] || '#888', fs = small ? 11 : 13.5, w = lab.length * fs * 0.62 + 12, h = small ? 16 : 20;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="${-h / 2}" width="${w.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${cat ? col : 'var(--panel)'}" stroke="${col}" stroke-width="1.8"/><text y="${(fs * 0.35).toFixed(1)}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${cat ? '#fff' : 'var(--ink)'}">${lab}</text></g>`;
+}
+const IONORD = ['Fe3+', 'Fe2+', 'Zn2+', 'Na+', 'SO42-', 'Cl-'], frac = x => x - Math.floor(x);
+function ionDots(b, c, t, L, ly) {
+  let s = ''; const W = P.BW - 54;
+  for (const k of Object.keys(c).sort((a, z) => IONORD.indexOf(a) - IONORD.indexOf(z))) {
+    const oi = Math.max(0, IONORD.indexOf(k)), n = c[k] < 0.02 ? 0 : Math.max(1, Math.min(9, Math.round(c[k] * 6)));
+    for (let i = 0; i < n; i++) {
+      const j = oi * 10 + i, u = frac(0.5 + j * 0.7549), v = frac(0.5 + j * 0.5698);
+      s += pill(b.x - W / 2 + W * u + 3 * Math.sin(t * 0.0013 * (1 + u) + i), ly + 16 + (L - 32) * v + 3 * Math.cos(t * 0.0011 * (1 + v) + i * 1.3), k);
+    }
+  }
+  return s;
+}
+function trendBox(b, y0) {
+  const c = A.bc[b.id] || {}, ks = Object.keys(c).filter(k => c[k] > 0.005 || P.trend(b, k) !== 0).sort((a, z) => IONORD.indexOf(a) - IONORD.indexOf(z));
+  if (!ks.length) return { s: '', h: 0 };
+  const h = 24 + ks.length * 21;
+  let s = `<g pointer-events="none"><rect x="${b.x - 124}" y="${y0}" width="248" height="${h}" rx="7" fill="var(--panel)" stroke="var(--line)"/><text x="${b.x}" y="${y0 + 16}" font-size="11.5" font-weight="600" letter-spacing=".06em" text-anchor="middle" fill="var(--muted)">QUANTITÉ DES IONS</text>`;
+  ks.forEach((k, i) => {
+    const tr = P.trend(b, k), yy = y0 + 24 + i * 21 + 10, col = tr > 0 ? 'var(--ok)' : tr < 0 ? 'var(--bad)' : 'var(--muted)', lab = tr > 0 ? '↑ augmente' : tr < 0 ? '↓ diminue' : '→ constante';
+    s += pill(b.x - 90, yy, k, true) + `<text x="${b.x - 52}" y="${yy + 5}" font-size="13" font-weight="600" fill="${col}">${lab}</text><text x="${b.x + 118}" y="${yy + 4.5}" font-size="12" text-anchor="end" fill="var(--ink)" class="mono">${f(c[k] || 0)} mol/L</text>`;
+  });
+  return { s: s + '</g>', h };
+}
+function beakerFront(b, t) {
+  const x0 = b.x - HW, x1 = b.x + HW, top = b.y - P.BH, bot = b.y;
+  const c = A.bc[b.id] || {}, L = liqH(b), ly = bot - 4 - L;
+  let s = '';
+  if (b.vol > 0) {
+    const ls = liquidStyle(c);
+    s += `<path d="${liqPath(b, ly)}" fill="${ls.col}" fill-opacity="${(ls.op * 0.16).toFixed(3)}"/>`;
+    s += `<line x1="${x0 + 4}" y1="${ly}" x2="${x1 - 4}" y2="${ly}" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
+    if (b.ppt.AgCl > 0) s += `<path d="${liqPath(b, ly)}" fill="#fff" fill-opacity=".35"/>`;
+  }
+  if (b.ppt.AgCl > 0) for (let i = 0; i < 9; i++) s += `<ellipse cx="${(b.x - 70 + i * 17 + rn(5, i) * 6).toFixed(1)}" cy="${bot - 8 - rn(9, i) * 5}" rx="10" ry="5" fill="#f4f4f2" stroke="var(--muted)" stroke-opacity=".5"/>`;
+  s += `<path d="${glassPath(b)}" fill="none" stroke="var(--glass)" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`;
+  s += `<path d="M${x0 - 6},${top - 2} L${x0 + 2},${top} M${x1 + 6},${top - 2} L${x1 - 2},${top}" stroke="var(--glass)" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`;
+  s += `<path d="M${x0 + 14},${top + 16} L${x0 + 17},${bot - 50}" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" pointer-events="none"/>`;
+  for (const m of [50, 100, 150, 200]) { const yy = bot - 4 - (P.BH - 16) * m / P.MAXV; s += `<line x1="${x1 - 4}" y1="${yy}" x2="${x1 - 20}" y2="${yy}" stroke="var(--glass)" stroke-width="1.5" pointer-events="none"/><text x="${x1 - 23}" y="${yy + 4}" font-size="10.5" text-anchor="end" fill="var(--glass)" pointer-events="none">${m}</text>`; }
+  for (let i = 0; i < 3; i++) s += `<rect x="${b.x + P.SLOT_DX[i] - 3}" y="${top - 5}" width="6" height="7" rx="1.5" fill="var(--glass)" opacity=".7" pointer-events="none"/>`;
+  if (ui.flash[b.id] && ui.flash[b.id] > t) s += `<rect x="${x0 - 5}" y="${top - 8}" width="${P.BW + 10}" height="${P.BH + 14}" rx="10" fill="none" stroke="var(--accent)" stroke-width="4" opacity="${((ui.flash[b.id] - t) / 700).toFixed(2)}" pointer-events="none"/>`;
+  const [l1, l2, l3] = beakerTag(b), th = 26 + (l2 ? 17 : 0) + (l3 ? 17 : 0);
+  s += `<g pointer-events="none"><rect x="${b.x - 84}" y="${bot + 16}" width="168" height="${th}" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="${b.x}" y="${bot + 34}" font-size="15.5" font-weight="600" text-anchor="middle" fill="var(--ink)">${l1}</text>${l2 ? `<text x="${b.x}" y="${bot + 51}" font-size="12.5" text-anchor="middle" fill="var(--muted)" class="mono">${l2}</text>` : ''}${l3 ? `<text x="${b.x}" y="${bot + 68}" font-size="12.5" font-weight="600" text-anchor="middle" fill="var(--amber)">${l3}</text>` : ''}</g>`;
+  let yy = bot + 16 + th + 6;
+  if (ui.stir && ui.stir.id === b.id && ui.stir.until > t && b.vol > 0) {
+    for (let i = 0; i < 3; i++) s += `<ellipse cx="${b.x}" cy="${(ly + 18 + i * Math.max(8, L * 0.26)).toFixed(1)}" rx="${78 - i * 12}" ry="${9 - i}" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".75" stroke-linecap="round" stroke-dasharray="30 44" stroke-dashoffset="${(-t * 0.22 * (i % 2 ? -1 : 1)).toFixed(0)}" pointer-events="none"/>`;
+  }
+  const coatedHere = S.objs.filter(o => o.type === 'electrode' && o.coat && o.slot && o.slot.beaker === b.id && b.vol >= P.MINV);
+  if (coatedHere.length) {
+    const e0 = coatedHere[0];
+    s += `<g pointer-events="none"><rect x="${b.x - 150}" y="${yy}" width="300" height="84" rx="6" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="${b.x}" y="${yy + 17}" font-size="12.5" text-anchor="middle" fill="var(--ink)" class="mono">${P.halfEq(e0.metal, 'ox')}</text><text x="${b.x}" y="${yy + 34}" font-size="12.5" text-anchor="middle" fill="var(--ink)" class="mono">${P.halfEq(e0.coat, 'red')}</text><line x1="${b.x - 138}" y1="${yy + 43}" x2="${b.x + 138}" y2="${yy + 43}" stroke="var(--ink)" stroke-width="2"/><text x="${b.x}" y="${yy + 64}" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--ink)" class="mono">${P.overallEq(e0.metal, e0.coat)}</text><text x="${b.x}" y="${yy + 79}" font-size="10.5" text-anchor="middle" fill="var(--muted)">équation globale</text></g>`;
+    yy += 90;
+  }
+  if (done.q3 && b.vol >= P.MINV) {
+    const here = S.objs.filter(o => o.type === 'electrode' && o.slot && o.slot.beaker === b.id), cc = A.bc[b.id] || {}, eqs = [];
+    if (here.some(o => o.metal === 'Zn')) eqs.push('Zn(s) → Zn²⁺(aq) + 2 e⁻');
+    if (here.some(o => o.metal === 'C') && ((cc['Fe3+'] || 0) + (cc['Fe2+'] || 0)) > 1e-3) eqs.push('Fe³⁺(aq) + e⁻ → Fe²⁺(aq)');
+    if (eqs.length) { const hh = 10 + 20 * eqs.length; s += `<g pointer-events="none"><rect x="${b.x - 120}" y="${yy}" width="240" height="${hh}" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/>` + eqs.map((q, i) => `<text x="${b.x}" y="${yy + 20 + 20 * i}" font-size="13.5" font-weight="600" text-anchor="middle" fill="var(--ink)" class="mono">${q}</text>`).join('') + '</g>'; yy += hh + 6; }
+  }
+  if (ui.micro && b.vol > 0) s += trendBox(b, yy).s;
+  return s;
+}
+function directFlow(e, p, bb, cm, t) {
+  const L = liqH(bb), ly = bb.y - 4 - L, y0 = Math.max(p.y - 20, ly) + 14, y1 = p.y + ELB - 14, rows = 3, span = (y1 - y0) / rows;
+  const zn = P.METALS[e.metal].ion;
+  let s = '<g pointer-events="none">';
+  for (let i = 0; i < rows; i++) {
+    const yy = y0 + span * (i + 0.5), side = i % 2 ? -1 : 1, u = ((t / 1400) + i * 0.37) % 1, u2 = ((t / 2200) + i * 0.29) % 1;
+    s += pill(p.x + side * 62, yy, cm.ion);
+    s += `<g opacity="${u > 0.88 ? ((1 - u) / 0.12).toFixed(2) : 1}"><circle cx="${(p.x + side * (11 + 30 * u)).toFixed(1)}" cy="${yy.toFixed(1)}" r="7" fill="var(--electron)" stroke="#0e151c" stroke-opacity=".5"/><text x="${(p.x + side * (11 + 30 * u)).toFixed(1)}" y="${(yy + 3).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" fill="#04222a">e⁻</text></g>`;
+    s += `<g opacity="${(1 - u2).toFixed(2)}">${pill(p.x - side * (22 + 34 * u2), yy, zn, true)}</g>`;
+  }
+  return s + '</g>';
+}
+function inertSVG(e) {
+  const p = P.elPos(S, e), M = P.METALS[e.metal], sel = ui.sel && ui.sel.id === e.id, top = p.y - 20, bot = p.y + ELB, wood = e.metal === 'Bois', w = wood ? 16 : 12;
+  let s = `<g><rect data-kind="obj" data-id="${e.id}" x="${p.x - 12}" y="${top - 56}" width="24" height="${bot - top + 56}" rx="2" fill="transparent" style="cursor:grab"/>`;
+  if (wood) {
+    s += `<rect x="${p.x - w / 2}" y="${top - 56}" width="${w}" height="${bot - top + 56}" rx="2" fill="#8a5a2b" stroke="#3b2410" stroke-opacity=".7" pointer-events="none"/>`;
+    for (let i = 0, H = bot - top + 56, n = Math.floor((H - 20) / 36); i < n; i++) s += `<path d="M${p.x - 5 + (i % 3) * 4},${top - 50 + i * 36} q2,16 0,30" fill="none" stroke="#5a3a18" stroke-opacity=".6" stroke-width="1.3" pointer-events="none"/>`;
+  } else {
+    s += `<rect x="${p.x - w / 2}" y="${top - 56}" width="${w}" height="${bot - top + 56}" rx="6" fill="rgba(185,222,240,.45)" stroke="var(--glass)" stroke-width="2" pointer-events="none"/><rect x="${p.x - 3}" y="${top - 50}" width="2.5" height="${bot - top + 40}" rx="1" fill="#fff" opacity=".7" pointer-events="none"/>`;
+  }
+  s += `<g pointer-events="none"><rect x="${p.x - 26}" y="${top - 82}" width="52" height="19" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="${p.x}" y="${top - 68}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)">${wood ? 'Bois' : 'Verre'}</text></g>`;
+  if (sel) s += `<rect x="${p.x - 30}" y="${top - 90}" width="60" height="${bot - top + 100}" rx="6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>`;
+  return s + '</g>';
+}
+function electrodeSVG(e, t) {
+  if (e.inert) return inertSVG(e);
+  const p = P.elPos(S, e), M = P.METALS[e.metal], st = A.el[e.id] || {}, cm = e.coat ? P.METALS[e.coat] : null, eff = P.METALS[e.coat || e.metal];
+  const sel = ui.sel && ui.sel.id === e.id;
+  const top = p.y - 20, bot = p.y + ELB, bb = e.slot ? P.byId(S, e.slot.beaker) : null;
+  const ly = bb ? bb.y - 4 - liqH(bb) : bot, inLiq = !!bb && bb.vol >= P.MINV, dm = e.dm || 0;
+  if (inLiq) e.il = bot - Math.max(top, ly);
+  const y0 = inLiq ? Math.max(top, ly) : bot - (e.il || 0);
+  let s = `<g>`;
+  s += `<rect x="${p.x - 2.5}" y="${p.y - 78}" width="5" height="60" fill="#8c98a4"/>`;
+  s += `<rect data-kind="obj" data-id="${e.id}" x="${p.x - 12}" y="${top}" width="24" height="${bot - top}" rx="2" fill="transparent" style="cursor:grab"/>`;
+  const edge = (side, i, k) => rn(i * 3 + 1, k);
+  if (dm < -0.0005 && y0 < bot && dm > -P.CAP * 0.999) {
+    // lame rongée : bords irréguliers sous la surface du liquide
+    const er = 7.6 * Math.pow(clamp(-dm / P.CAP, 0, 1), 0.8), pts = [], n = Math.max(2, Math.round((bot - y0) / 11));
+    for (let i = 0; i <= n; i++) pts.push([p.x - 8 + er * (0.15 + 0.8 * edge(0, i, 11)) , y0 + (bot - y0) * i / n]);
+    for (let i = n; i >= 0; i--) pts.push([p.x + 8 - er * (0.15 + 0.8 * edge(1, i, 23)), y0 + (bot - y0) * i / n]);
+    s += `<rect x="${p.x - 8}" y="${top}" width="16" height="${Math.max(0, y0 - top)}" fill="${M.color}" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/>`;
+    s += `<polygon points="${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="${M.color}" stroke="var(--ink)" stroke-opacity=".5" stroke-linejoin="round" pointer-events="none"/>`;
+  } else if (dm <= -P.CAP * 0.999 && y0 < bot) {
+    s += `<rect x="${p.x - 8}" y="${top}" width="16" height="${Math.max(0, y0 - top)}" fill="${M.color}" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/>`;
+  } else {
+    s += `<rect x="${p.x - 8}" y="${top}" width="16" height="${bot - top}" rx="2" fill="${M.color}" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/>`;
+  }
+  if (dm > 0.0005 && y0 < bot) {
+    // dépôt : la partie immergée grossit
+    const tk = clamp(dm * 200, 0, 8), n = Math.max(2, Math.round((bot - y0) / 10)), pts = [];
+    for (let i = 0; i <= n; i++) pts.push([p.x - 8 - tk * (0.55 + 0.45 * edge(0, i, 5)), y0 + (bot - y0) * i / n]);
+    for (let i = n; i >= 0; i--) pts.push([p.x + 8 + tk * (0.55 + 0.45 * edge(1, i, 9)), y0 + (bot - y0) * i / n]);
+    s += `<polygon points="${pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="${eff.color}" stroke="var(--ink)" stroke-opacity=".5" stroke-linejoin="round" pointer-events="none"/>`;
+    for (let i = 0; i < 10; i++) s += `<circle cx="${(p.x + (rn(4, i) - 0.5) * (16 + tk * 1.7)).toFixed(1)}" cy="${(y0 + 6 + rn(8, i) * (bot - y0 - 12)).toFixed(1)}" r="2.2" fill="#e9a273" opacity=".7" pointer-events="none"/>`;
+  }
+  if (cm) {
+    const yc = y0;
+    s += `<rect x="${p.x - 9}" y="${yc}" width="18" height="${bot - yc}" rx="2" fill="${cm.color}" stroke="var(--ink)" stroke-opacity=".5" pointer-events="none"/>`;
+    for (let i = 0; i < 14; i++) s += `<circle cx="${p.x - 6 + rn(2, i) * 12}" cy="${yc + 6 + rn(8, i) * (bot - yc - 10)}" r="2" fill="${cm.color}" stroke="var(--ink)" stroke-opacity=".35" pointer-events="none"/>`;
+  }
+  if (cm && e.slot) { if (bb && bb.vol >= P.MINV && ((A.bc[bb.id] || {})[cm.ion] || 0) > 1e-4) s += directFlow(e, p, bb, cm, t); }
+  if (st.direct && bb && e.slot) s += directFlow(e, p, bb, { ion: 'Fe3+' }, t);
+  if (!(dm < -0.0005) && !(dm > 0.0005)) s += `<rect x="${p.x - 6}" y="${top + 2}" width="3" height="${bot - top - 4}" fill="#fff" opacity=".35" pointer-events="none"/>`;
+  s += `<g pointer-events="none"><rect x="${p.x - 17}" y="${p.y - 56}" width="34" height="19" rx="5" fill="var(--panel)" stroke="var(--line)"/><text x="${p.x}" y="${p.y - 42}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)">${M.sym}${e.coat ? '*' : ''}</text></g>`;
+  if (ui.poles && st.immersed && Math.abs(st.I || 0) > 1e-8) {
+    const neg = st.I < 0; s += `<g pointer-events="none"><circle cx="${p.x + 24}" cy="${p.y - 64}" r="10" fill="${neg ? 'var(--anion)' : 'var(--cation)'}"/><text x="${p.x + 24}" y="${p.y - 59.5}" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">${neg ? '−' : '+'}</text></g>`;
+  }
+  if (sel) s += `<rect x="${p.x - 30}" y="${p.y - 92}" width="60" height="${bot - p.y + 100}" rx="6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>`;
+  return s + '</g>';
+}
+function bridgeSVG(br, t) {
+  const g = bridgeGeo(br), info = A.bridge[br.id], sel = ui.sel && ui.sel.id === br.id;
+  let inner = '#efe6d2', dash = ' stroke-dasharray="5 4"';
+  if (br.fill) {
+    dash = ''; const cu = br.fill.ions['Cu2+'] || 0;
+    inner = br.fill.ions['Fe3+'] > 0.05 ? '#efb879' : cu > 0.05 ? '#8fc3ec' : (br.fill.ions['Fe2+'] > 0.05 ? '#b7dfae' : '#cfe6f6');
+  }
+  let s = `<g>`;
+  s += `<path d="${g.d}" fill="none" stroke="var(--glass)" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<path d="${g.d}" fill="none" stroke="${inner}" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"${dash}/>`;
+  s += `<path data-kind="obj" data-id="${br.id}" d="${g.d}" fill="none" stroke="transparent" stroke-width="24" stroke-linejoin="round" style="cursor:grab"/>`;
+  if (ui.micro && br.fill) {
+    const L = plen(g.pts), cats = Object.keys(br.fill.ions).filter(k => /\+$/.test(k)), ans = Object.keys(br.fill.ions).filter(k => !/\+$/.test(k));
+    const I = A.bridgeI[br.id] || 0, sp = Math.abs(I) > 1e-5 ? clamp(Math.abs(I) * 4000, 12, 60) : 0, dir = I >= 0 ? 1 : -1;
+    const dots = (list, sgn, lat) => { const k = list[0]; if (!k) return ''; let o = ''; const n = 4;
+      for (let i = 0; i < n; i++) {
+        const ph = (((i + 0.5) / n + (sp ? sgn * dir * sp * t / 1000 / L : 0)) % 1 + 1) % 1, pp = along(g.pts, ph * L), p2 = along(g.pts, Math.min(L, ph * L + 2)), tx = p2.x - pp.x, ty = p2.y - pp.y, tl = Math.hypot(tx, ty) || 1;
+        o += `<g opacity="${Math.min(1, ph / 0.08, (1 - ph) / 0.08).toFixed(2)}">${pill(pp.x - ty / tl * lat, pp.y + tx / tl * lat, k, true)}</g>`;
+      } return o; };
+    s += `<g pointer-events="none">${dots(cats, 1, -9)}${dots(ans, -1, 9)}</g>`;
+  }
+  s += `<g pointer-events="none"><text x="${(g.A.x + g.B.x) / 2}" y="${g.top - 8}" font-size="14" text-anchor="middle" fill="var(--ink)" font-weight="600">pont salin${br.fill ? ' · ' + br.fill.label : ' · sec'}</text></g>`;
+  for (const k of ['a', 'b']) { const p = P.endPos(S, br, k); s += `<circle data-kind="bend" data-id="${br.id}" data-end="${k}" cx="${p.x}" cy="${p.y + 2}" r="9" fill="var(--panel)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/>`; }
+  if (sel) s += `<rect x="${Math.min(g.A.x, g.B.x) - 16}" y="${g.top - 22}" width="${Math.abs(g.A.x - g.B.x) + 32}" height="${Math.max(g.A.y, g.B.y) + LEG + 28 - g.top}" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>`;
+  return s + '</g>';
+}
+function motorSVG(m, t) {
+  const M = A.motors[m.id] || { on: false, speed: 0 }, sel = ui.sel && ui.sel.id === m.id, x = m.x, y = m.y, gy = y - 92, lum = M.on ? 0.35 + 0.65 * M.speed : 0;
+  let s = '<g>';
+  if (lum > 0) s += `<circle cx="${x}" cy="${gy}" r="${(58 + 30 * lum).toFixed(0)}" fill="url(#gGlow)" opacity="${(0.35 + 0.6 * lum).toFixed(2)}" pointer-events="none"/>`;
+  s += `<ellipse cx="${x}" cy="${y + 2}" rx="52" ry="7" fill="var(--shadow)" opacity=".55" pointer-events="none"/>`;
+  for (const sg of [-1, 1]) s += `<g pointer-events="none"><rect x="${sg < 0 ? x - 50 : x + 26}" y="${y - 17}" width="24" height="9" rx="2" fill="#d9b25a" stroke="#0e151c" stroke-opacity=".7"/><circle cx="${x + sg * 40}" cy="${y - 12.5}" r="2.2" fill="#3b2f10"/></g>`;
+  s += `<rect data-kind="obj" data-id="${m.id}" x="${x - 29}" y="${y - 22}" width="58" height="22" rx="4" fill="#1d2329" stroke="#0e151c" stroke-width="1.5" style="cursor:grab"/>`;
+  s += `<text x="${x}" y="${y - 7}" font-size="10" font-weight="600" text-anchor="middle" fill="#cfd7df" pointer-events="none">ampoule</text>`;
+  s += `<rect data-kind="obj" data-id="${m.id}" x="${x - 15}" y="${y - 52}" width="30" height="31" rx="3" fill="#c3ccd5" stroke="#0e151c" stroke-opacity=".6" stroke-width="1.3" style="cursor:grab"/>`;
+  for (let i = 0; i < 4; i++) s += `<path d="M${x - 15},${y - 47 + i * 7} L${x + 15},${y - 44 + i * 7}" stroke="#7b8792" stroke-width="2" pointer-events="none"/>`;
+  s += `<path data-kind="obj" data-id="${m.id}" d="M${x - 13},${y - 52} C${x - 13},${y - 66} ${x - 34},${gy + 14} ${x - 34},${gy} A34,34 0 1 1 ${x + 34},${gy} C${x + 34},${gy + 14} ${x + 13},${y - 66} ${x + 13},${y - 52} Z" fill="${lum > 0 ? `rgba(255,${(214 + 30 * lum).toFixed(0)},90,${(0.35 + 0.55 * lum).toFixed(2)})` : 'rgba(225,238,246,.55)'}" stroke="#8aa1b2" stroke-width="2" style="cursor:grab"/>`;
+  s += `<path d="M${x - 6},${y - 52} L${x - 8},${gy + 4} M${x + 6},${y - 52} L${x + 8},${gy + 4}" stroke="#6b7680" stroke-width="1.6" fill="none" pointer-events="none"/>`;
+  s += `<path d="M${x - 8},${gy + 4} l4,-8 l4,8 l4,-8 l4,8" stroke="${lum > 0 ? '#fff4c2' : '#4b5560'}" stroke-width="${lum > 0 ? 2.6 : 1.6}" fill="none" stroke-linejoin="round" pointer-events="none"/>`;
+  s += `<path d="M${x - 20},${gy - 14} Q${x - 22},${gy - 26} ${x - 10},${gy - 30}" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round" pointer-events="none"/>`;
+  if (M.on) s += `<text x="${x}" y="${gy - 48}" font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)" pointer-events="none">allumée</text>`;
+  if (sel) s += `<rect x="${x - 66}" y="${y - 190}" width="132" height="202" rx="10" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>`;
+  return s + '</g>';
+}
+function wireGeo(w) {
+  const pa = P.wireEnd(S, w, 'a'), pb = P.wireEnd(S, w, 'b'); if (!pa || !pb) return null;
+  const up = k => { const tid = w[k]; if (!tid) return false; const o = P.byId(S, tid.split(':')[0]); return !!o && (o.type === 'electrode' || o.type === 'motor'); };
+  const d = Math.hypot(pb.x - pa.x, pb.y - pa.y), m = 40 + d * 0.12;
+  const c1 = { x: pa.x, y: pa.y + (up('a') ? -m : m) }, c2 = { x: pb.x, y: pb.y + (up('b') ? -m : m) };
+  return { pa, pb, c1, c2, len: d * 1.25, d: `M${pa.x},${pa.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${pb.x},${pb.y}` };
+}
+function bez(g, u) { const a = (1 - u) ** 3, b = 3 * u * (1 - u) ** 2, c = 3 * u * u * (1 - u), d = u ** 3; return { x: a * g.pa.x + b * g.c1.x + c * g.c2.x + d * g.pb.x, y: a * g.pa.y + b * g.c1.y + c * g.c2.y + d * g.pb.y }; }
+function bezT(g, u) { const a = 3 * (1 - u) ** 2, b = 6 * (1 - u) * u, c = 3 * u * u; return { x: a * (g.c1.x - g.pa.x) + b * (g.c2.x - g.c1.x) + c * (g.pb.x - g.c2.x), y: a * (g.c1.y - g.pa.y) + b * (g.c2.y - g.c1.y) + c * (g.pb.y - g.c2.y) }; }
+function clipSVG(p, from, color) {
+  const ang = Math.atan2(p.y - from.y, p.x - from.x) * 180 / Math.PI;
+  return `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})" pointer-events="none"><rect x="-32" y="-7" width="26" height="14" rx="4" fill="${color}" stroke="#0e151c" stroke-width="1.6"/><polygon points="-8,-6 9,-3.2 9,3.2 -8,6" fill="#c3ccd5" stroke="#0e151c" stroke-width="1.4"/><line x1="-3" y1="-3.4" x2="9" y2="-3.4" stroke="#6a7886" stroke-width="1.2"/><line x1="-3" y1="3.4" x2="9" y2="3.4" stroke="#6a7886" stroke-width="1.2"/></g>`;
+}
+function wiresSVG(t) {
+  let s = '';
+  for (const w of S.wires) {
+    const g = wireGeo(w); if (!g) continue;
+    const both = w.a && w.b, I = both ? (A.wireI[w.id] || 0) : 0, sel = ui.sel && ui.sel.id === w.id;
+    s += `<g><path d="${g.d}" fill="none" stroke="#0e151c" stroke-opacity=".55" stroke-width="7.5" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="${w.color}" stroke-width="5" stroke-linecap="round"/>`;
+    if (Math.abs(I) > 2e-4) {
+      const sp = clamp(Math.abs(I) * 1500, 22, 110), dir = I < 0 ? 1 : -1;
+      s += `<path d="${g.d}" fill="none" stroke="var(--electron)" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 24" stroke-dashoffset="${(-dir * t * sp / 1000).toFixed(1)}" pointer-events="none"/>`;
+      const n = Math.max(2, Math.round(g.len / 130)), sg = I > 0 ? 1 : -1;
+      for (let k = 0; k < n; k++) {
+        const u = (((k / n) + sg * t * sp / 1000 / Math.max(g.len, 80)) % 1 + 1) % 1, pt = bez(g, u), tg = bezT(g, u), L = Math.hypot(tg.x, tg.y) || 1;
+        const ang = Math.atan2(tg.y, tg.x) * 180 / Math.PI + (sg < 0 ? 180 : 0), nx = -tg.y / L * 11, ny = tg.x / L * 11;
+        s += `<g transform="translate(${(pt.x + nx).toFixed(1)},${(pt.y + ny).toFixed(1)}) rotate(${ang.toFixed(1)})" pointer-events="none"><path d="M-7,-7 L4,0 L-7,7" fill="none" stroke="#0e151c" stroke-opacity=".7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7,-7 L4,0 L-7,7" fill="none" stroke="var(--current)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      }
+    }
+    if (sel) s += `<path d="${g.d}" fill="none" stroke="var(--accent)" stroke-width="12" stroke-opacity=".35" pointer-events="none"/>`;
+    s += `<path data-kind="wire" data-id="${w.id}" d="${g.d}" fill="none" stroke="transparent" stroke-width="16" style="cursor:pointer"/>`;
+    s += clipSVG(g.pa, g.c1, w.color) + clipSVG(g.pb, g.c2, w.color);
+    for (const k of ['a', 'b']) { const q = k === 'a' ? g.pa : g.pb; s += `<circle data-kind="wend" data-id="${w.id}" data-end="${k}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="16" fill="transparent" style="cursor:grab"/>`; }
+    s += '</g>';
+  }
+  return s;
+}
+function termsSVG() {
+  let s = '';
+  const wdrag = ui.drag && ui.drag.kind === 'wend';
+  for (const o of S.objs) for (const t of (o.inert ? [] : (P.TERMS[o.type] || []))) {
+    const tid = o.id + ':' + t, p = P.termPos(S, tid); if (!p) continue;
+    const con = A.wired.has(tid), hv = ui.hoverTerm === tid, src = ui.wire && ui.wire.from === tid;
+    let fill = '#cfd7df';
+    if (o.type === 'voltmeter') fill = t === 'p' ? '#d23f31' : '#14202c';
+    if (o.type === 'motor') fill = '#d9b25a';
+    s += `<g><circle ${con ? 'pointer-events="none"' : `data-kind="term" data-tid="${tid}"`} cx="${p.x}" cy="${p.y}" r="${hv || src ? 13 : (o.type === 'motor' ? 7.5 : 9.5)}" fill="${fill}" stroke="${con ? 'var(--accent)' : (hv ? 'var(--accent)' : 'var(--ink)')}" stroke-width="${con || hv ? 3 : 1.8}" style="cursor:crosshair"/>`;
+    if (!con && ((!ui.wire && !ui.drag) || wdrag)) s += `<circle cx="${p.x}" cy="${p.y}" r="${o.type === 'motor' ? 13 : 16}" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity=".55" pointer-events="none"/>`;
+    s += '</g>';
+  }
+  return s;
+}
+const LT = 16; // durée d’un cycle de la loupe (s)
+function directLens(o, t) {
+  const { cx, cy, R, metalCol, depCol, uid } = o, cols = 7, rows = 7, sp = 28;
+  const tau = (((t - o.t0) / 1000) % LT) / LT;
+  const X = i => cx - R + 20 + sp * i, Y = j => cy - R + 20 + sp * j, inL = (x, y) => Math.hypot(x - cx, y - cy) < R + 4;
+  let atoms = '', fx = '', holes = '';
+  const atom = (x, y, col, lab) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${col}" stroke="#0e151c" stroke-opacity=".5" stroke-width="1.2"/><circle cx="${(x - 4).toFixed(1)}" cy="${(y - 4).toFixed(1)}" r="3.6" fill="#fff" opacity=".28"/><text x="${x.toFixed(1)}" y="${(y + 4.4).toFixed(1)}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0e151c" opacity=".7">${lab}</text>`;
+  const electron = (x, y, al) => `<g opacity="${al.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--electron)" stroke="#0e151c" stroke-opacity=".5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" font-size="7" font-weight="700" text-anchor="middle" fill="#04222a">e⁻</text></g>`;
+  const W = 0.16;
+  const cellP = (i, j) => {
+    const r = rn(i * 7 + 1, j * 3 + 2), r2 = rn(i * 5 + 3, j * 11 + 1); let tz = null, ta = null;
+    if (i === 2) { tz = 0.05 + r * 0.35; ta = tz + 0.14; }
+    if (i === 1 && r2 < 0.65) { tz = 0.42 + r * 0.3; ta = r2 < 0.25 ? tz + 0.16 : null; }
+    if (i === 3) ta = 0.12 + r * 0.4;
+    return { tz, ta, r2 };
+  };
+  const znAt = (i, j, q) => i === 0 || i === 1 || i === 2 ? (i === 0 ? true : (cellP(i, j).tz === null || q < cellP(i, j).tz)) : false;
+  const cuAt = (i, j, q) => i >= 1 && i <= 3 && j >= 0 && j < rows && cellP(i, j).ta !== null && q >= cellP(i, j).ta;
+  const isoFall = (i, j) => { const q = cellP(i, j).ta; if (q === null || i < 2) return false; return !znAt(i - 1, j, q) && !cuAt(i - 1, j, q); };
+  for (let i = 0; i < 4; i++) for (let j = 0; j < rows; j++) {
+    const x = X(i), y = Y(j); if (!inL(x, y)) continue;
+    const r = rn(i * 7 + 1, j * 3 + 2), r2 = rn(i * 5 + 3, j * 11 + 1);
+    let tz = null, ta = null;
+    if (i === 0) { atoms += atom(x, y, metalCol, 'Zn'); continue; }
+    if (i === 2) { tz = 0.05 + r * 0.35; ta = tz + 0.14; }
+    if (i === 1) { if (r2 < 0.65) { tz = 0.42 + r * 0.3; ta = r2 < 0.25 ? tz + 0.16 : null; } }
+    if (i === 3) { ta = 0.12 + r * 0.4; }
+    if (i <= 2) {
+      if (tz === null || tau < tz) atoms += atom(x, y, metalCol, 'Zn');
+      else {
+        if (i === 1) holes += `<rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#9ccbf0"/>`;
+        if (tau < tz + 0.3) { const v = Math.min(1, (tau - tz) / W), al = tau < tz + W ? 1 : 1 - (tau - tz - W) / 0.14; fx += `<g opacity="${Math.max(0, al).toFixed(2)}">${pill(x + 14 + 52 * v, y - 6, 'Zn2+', true)}</g>` + (v < 1 ? electron(x - 40 * v, y + 4, 1 - v) : ''); }
+      }
+    }
+    if (ta !== null) {
+      if (tau >= ta) {
+        const fall = isoFall(i, j), tf = ta + 0.07;
+        if (!fall || tau < tf) atoms += atom(x, y, depCol, 'Cu');
+        else if (tau < tf + 0.3) { const v = (tau - tf) / 0.3; fx += `<g opacity="${(1 - v * v * 0.6).toFixed(2)}">${atom(x + 14 * v, y + 40 + 300 * v * v, depCol, 'Cu')}</g>`; }
+      }
+      else if (tau > ta - 0.1) { const v = (tau - (ta - 0.1)) / 0.1; fx += pill(x + 60 * (1 - v), y, 'Cu2+', true) + electron(x - 30 * (1 - v), y + 2, 0.4 + 0.6 * v); }
+    }
+  }
+  let s = `<clipPath id="lc${uid}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R + 6}" fill="var(--panel)"/><g clip-path="url(#lc${uid})" pointer-events="none">`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="#9ccbf0"/>`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${X(1) + 14 - (cx - R)}" height="${2 * R}" fill="${metalCol}"/>` + holes + atoms + fx;
+  s += `</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="4.5" pointer-events="none"/>`;
+  s += `<text x="${cx}" y="${cy - R - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)" pointer-events="none">Lame de zinc dans CuSO₄</text>`;
+  s += `<g pointer-events="none"><rect x="${cx - 150}" y="${cy + R + 10}" width="300" height="46" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/><text x="${cx}" y="${cy + R + 29}" font-size="13" text-anchor="middle" fill="var(--ink)">Zn → Zn²⁺ + 2 e⁻ : la lame s’amincit.</text><text x="${cx}" y="${cy + R + 47}" font-size="13" text-anchor="middle" fill="var(--ink)">Cu²⁺ + 2 e⁻ → Cu : des morceaux se détachent.</text></g>`;
+  return s;
+}
+function feLens(o, t) {
+  const { cx, cy, R, uid } = o, zinc = o.mode === 'zfe', sp = 28, rows = 8, ncol = 3;
+  const tau = (((t - o.t0) / 1000) % LT) / LT;
+  const X = i => cx - R + 20 + sp * i, Y = j => cy - R + 16 + sp * j, xs = X(ncol - 1) + 14;
+  const atom = (x, y, col, lab, tc) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${col}" stroke="#0e151c" stroke-opacity=".5" stroke-width="1.2"/><circle cx="${(x - 4).toFixed(1)}" cy="${(y - 4).toFixed(1)}" r="3.6" fill="#fff" opacity=".22"/><text x="${x.toFixed(1)}" y="${(y + 4.4).toFixed(1)}" font-size="11.5" font-weight="700" text-anchor="middle" fill="${tc}" opacity=".8">${lab}</text>`;
+  const electron = (x, y, a) => `<g opacity="${a.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--electron)" stroke="#0e151c" stroke-opacity=".5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" font-size="7" font-weight="700" text-anchor="middle" fill="#04222a">e⁻</text></g>`;
+  const elCol = zinc ? '#9aa7b6' : '#3d4148';
+  let atoms = '', fx = '';
+  for (let i = 0; i < ncol; i++) for (let j = 0; j < rows; j++) {
+    const x = X(i), y = Y(j); if (Math.hypot(x - cx, y - cy) > R + 4) continue;
+    if (zinc && i === ncol - 1) {
+      const ph = frac(tau * 3 + rn(j, 4));
+      if (ph < 0.55) atoms += atom(x, y, elCol, 'Zn', '#0e151c');
+      else { const v = (ph - 0.55) / 0.45; fx += `<g opacity="${(1 - v).toFixed(2)}">${pill(x + 24 + 80 * v, y - 8, 'Zn2+', true)}</g>`; }
+      continue;
+    }
+    atoms += atom(x, y, elCol, zinc ? 'Zn' : 'C', zinc ? '#0e151c' : '#fff');
+  }
+  const N = 6;
+  for (let k = 0; k < N; k++) {
+    const ph = frac(tau * 2 + k / N), y = cy - R * 0.72 + (k + 0.5) * (1.44 * R / N), xFar = cx + R + 30, xNear = xs + 24;
+    if (ph < 0.4) { const v = ph / 0.4, x = xFar + (xNear - xFar) * (1 - (1 - v) ** 2); fx += pill(x, y, 'Fe3+', true); }
+    else if (ph < 0.5) { const v = (ph - 0.4) / 0.1; fx += pill(xNear, y, 'Fe3+', true) + electron(xs - 6 + (xNear - xs - 10) * v, y + 2, 1); }
+    else { const v = (ph - 0.5) / 0.5, x = xNear + (xFar - xNear) * v * v; fx += `<g opacity="${Math.min(1, (1 - v) / 0.25).toFixed(2)}">${pill(x, y, 'Fe2+', true)}</g>`; }
+  }
+  let s = `<clipPath id="lc${uid}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R + 6}" fill="var(--panel)"/><g clip-path="url(#lc${uid})" pointer-events="none">`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="#f3d2ad"/>`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${(zinc ? X(ncol - 2) + 14 : xs) - (cx - R)}" height="${2 * R}" fill="${elCol}"/>` + atoms + fx;
+  s += `</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="4.5" pointer-events="none"/>`;
+  const cap = zinc ? ['Lame de zinc dans la solution d’ions Fe³⁺', ['Les atomes de zinc partent en ions Zn²⁺ ;', 'leurs électrons sont captés sur place par Fe³⁺.']]
+    : ['Électrode de graphite', ['Les ions Fe³⁺ captent un électron au contact', 'du graphite, qui ne change pas : il conduit.']];
+  s += `<text x="${cx}" y="${cy - R - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)" pointer-events="none">${cap[0]}</text>`;
+  s += `<g pointer-events="none"><rect x="${cx - 160}" y="${cy + R + 10}" width="320" height="46" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/><text x="${cx}" y="${cy + R + 29}" font-size="13" text-anchor="middle" fill="var(--ink)">${cap[1][0]}</text><text x="${cx}" y="${cy + R + 47}" font-size="13" text-anchor="middle" fill="var(--ink)">${cap[1][1]}</text></g>`;
+  return s;
+}
+function lensSVG(o, t) {
+  if (o.mode === 'fe' || o.mode === 'zfe') return feLens(o, t);
+  if (o.mode === 'direct') return directLens(o, t);
+  const { cx, cy, R, mode, active, metalCol, depCol, sym, depSym, uid } = o, cols = 7, rows = 7, sp = 28;
+  const tau = active ? (((t - o.t0) / 1000) % LT) / LT : 0, init = mode === 'ox' ? 4 : mode === 'red' ? 2 : 3;
+  const X = i => cx - R + 20 + sp * i, Y = j => cy - R + 20 + sp * j, inL = (x, y) => Math.hypot(x - cx, y - cy) < R + 4;
+  const tot = new Array(cols).fill(0), pres = new Array(cols).fill(0);
+  let atoms = '', fx = '';
+  const atom = (x, y, col, lab) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="${col}" stroke="#0e151c" stroke-opacity=".5" stroke-width="1.2"/><circle cx="${(x - 4).toFixed(1)}" cy="${(y - 4).toFixed(1)}" r="3.6" fill="#fff" opacity=".28"/>` + (lab ? `<text x="${x.toFixed(1)}" y="${(y + 4.4).toFixed(1)}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0e151c" opacity=".7">${lab}</text>` : '');
+  const electron = (x, y, a) => `<g opacity="${a.toFixed(2)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="var(--electron)" stroke="#0e151c" stroke-opacity=".5"/><text x="${x.toFixed(1)}" y="${(y + 2.4).toFixed(1)}" font-size="7" font-weight="700" text-anchor="middle" fill="#04222a">e⁻</text></g>`;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = X(i), y = Y(j); if (!inL(x, y)) continue; tot[i]++;
+    const r = rn(i * 7 + 1, j * 3 + 2);
+    if (mode === 'ox') {
+      if (i >= init) continue;
+      const tr = 0.04 + (init - 1 - i) / init * 0.74 + r * 0.16;
+      if (tau < tr) { pres[i]++; const jig = active && tau > tr - 0.04 ? 1.6 * Math.sin(t / 40 + i + j) : 0; atoms += atom(x + jig, y, metalCol, sym); }
+      else if (active && tau < tr + 0.14) { const v = (tau - tr) / 0.14; fx += electron(x - 70 * v, y, 1 - v * v) + `<g opacity="${(1 - v * v).toFixed(2)}">${pill(x + 12 + 55 * v, y, 'Zn2+', true)}</g>`; }
+    } else {
+      if (i < init) { pres[i]++; atoms += atom(x, y, metalCol, (mode === 'direct' ? 'Zn' : sym)); continue; }
+      const ta = 0.04 + (i - init) / (cols - init) * 0.74 + r * 0.16;
+      if (tau >= ta) { pres[i]++; atoms += atom(x, y, depCol, depSym); }
+      else if (active && tau > ta - 0.09) { const v = (tau - (ta - 0.09)) / 0.09; fx += `<g>${pill(x + 55 * (1 - v), y, 'Cu2+', true)}</g>` + electron(x - 60 * (1 - v), y, 0.4 + 0.6 * v); }
+    }
+  }
+  let ic = -1; for (let i = 0; i < cols; i++) if (tot[i] && pres[i] >= tot[i] * 0.5) ic = i;
+  const xb = ic >= 0 ? X(ic) + 10 : cx - R, x1 = mode === 'ox' ? xb : Math.min(xb, X(init - 1) + 10), x2 = mode === 'ox' ? xb : xb;
+  let s = `<clipPath id="lc${uid}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R + 6}" fill="var(--panel)"/><g clip-path="url(#lc${uid})" pointer-events="none">`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${2 * R}" height="${2 * R}" fill="${mode === 'ox' ? '#d9e8f3' : '#9ccbf0'}"/>`;
+  s += `<rect x="${cx - R}" y="${cy - R}" width="${Math.max(0, x1 - (cx - R))}" height="${2 * R}" fill="${metalCol}"/>`;
+  if (mode !== 'ox' && x2 > x1) s += `<rect x="${x1}" y="${cy - R}" width="${x2 - x1}" height="${2 * R}" fill="${depCol}"/>`;
+  s += atoms + fx + `</g><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="4.5" pointer-events="none"/>`;
+  const cap = { ox: ['Électrode de zinc', ['La lame de Zn se dissout dans la solution,', 'elle s’amincit.']], red: ['Électrode de cuivre', ['Les atomes de Cu(s) se déposent', 'sur la lame de cuivre, elle grossit.']], direct: ['Lame de zinc dans CuSO₄', ['Cu²⁺ capte 2 e⁻ et se dépose :', 'la lame grossit.']] }[mode];
+  s += `<text x="${cx}" y="${cy - R - 12}" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)" pointer-events="none">${cap[0]}</text>`;
+  s += `<g pointer-events="none"><rect x="${cx - 150}" y="${cy + R + 10}" width="300" height="46" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.5"/><text x="${cx}" y="${cy + R + 29}" font-size="13" text-anchor="middle" fill="var(--ink)">${cap[1][0]}</text><text x="${cx}" y="${cy + R + 47}" font-size="13" text-anchor="middle" fill="var(--ink)">${cap[1][1]}</text></g>`;
+  return s;
+}
+function loupeSVG(t) {
+  if (!ui.loupe) return '';
+  const items = [];
+  for (const e of els()) {
+    const st = A.el[e.id]; if (!st || !st.immersed) continue;
+    if (st.direct) { items.push({ ex: P.elPos(S, e).x, key: e.id + 'zfe', mode: 'zfe' }); continue; }
+    if (Math.abs(st.I) > 1e-6 && st.graphite) { items.push({ ex: P.elPos(S, e).x, key: e.id + 'fe', mode: 'fe' }); continue; }
+    if (Math.abs(st.I) > 1e-6) { const eff = P.METALS[e.coat || e.metal]; items.push({ ex: P.elPos(S, e).x, key: e.id + (st.I < 0 ? 'ox' : 'red'), mode: st.I < 0 ? 'ox' : 'red', metalCol: eff.color, depCol: eff.color, sym: eff.sym, depSym: eff.sym }); }
+    else if (e.coat && ((st.c || {})[P.METALS[e.coat].ion] || 0) > 1e-4) items.push({ ex: P.elPos(S, e).x, key: e.id + 'dir', mode: 'direct', metalCol: P.METALS[e.metal].color, depCol: P.METALS[e.coat].color, sym: e.metal, depSym: e.coat });
+  }
+  items.sort((a, b) => a.ex - b.ex);
+  const keys = new Set(items.map(i => i.key)); for (const k of Object.keys(ui.lt)) if (!keys.has(k)) delete ui.lt[k];
+  let s = '<g>';
+  if (!items.length) {
+    s += `<text x="600" y="130" font-size="22" font-weight="700" text-anchor="middle" fill="var(--ink)">🔍 Rien ne se passe</text><text x="600" y="165" font-size="17" text-anchor="middle" fill="var(--muted)">La pile n’est pas connectée : aucune réaction aux électrodes.</text>`;
+    return s + '</g>';
+  }
+  const R = 100, cy = 165; let xs = items.slice(0, 3).map(it => clamp(it.ex, 160, 1040)); for (let i = 1; i < xs.length; i++) xs[i] = Math.max(xs[i], xs[i - 1] + 320); const ov = xs.length ? xs[xs.length - 1] - 1040 : 0; if (ov > 0) xs = xs.map(x => x - ov);
+  items.slice(0, 3).forEach((it, i) => {
+    if (it.mode !== 'direct' || true) { if (ui.lt[it.key] === undefined) ui.lt[it.key] = t; }
+    s += lensSVG(Object.assign(it, { cx: xs[i], cy, R, active: true, t0: ui.lt[it.key], uid: i }), t);
+  });
+  return s + '</g>';
+}
+function overlaySVG(t) {
+  let s = '';
+  if (ui.showSlots) {
+    for (const b of S.objs.filter(o => o.type === 'beaker')) for (let i = 0; i < 3; i++) {
+      const p = { x: b.x + P.SLOT_DX[i], y: b.y - P.BH }, taken = P.slotTaken(S, { beaker: b.id, i }, ui.drag && ui.drag.self), hv = ui.hoverSlot && ui.hoverSlot.beaker === b.id && ui.hoverSlot.i === i;
+      if (taken) continue;
+      s += `<circle cx="${p.x}" cy="${p.y}" r="${hv ? 18 : 13}" fill="${hv ? 'var(--accent)' : 'none'}" fill-opacity=".3" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="${hv ? '0' : '4 3'}" pointer-events="none"/>`;
+    }
+  }
+  if (ui.wire) {
+    const pa = P.termPos(S, ui.wire.from);
+    if (pa) { const tp = ui.hoverTerm ? P.termPos(S, ui.hoverTerm) : { x: ui.wire.x, y: ui.wire.y }; s += `<path d="M${pa.x},${pa.y} L${tp.x},${tp.y}" stroke="var(--accent)" stroke-width="4" stroke-dasharray="7 5" fill="none" pointer-events="none"/>`; }
+  }
+  for (const id of ui.focus) { const o = P.byId(S, id), bb = o && bbox(o); if (bb) s += `<rect class="pulse" x="${bb.x - 6}" y="${bb.y - 6}" width="${bb.w + 12}" height="${bb.h + 12}" rx="12" fill="none" stroke="var(--amber)" stroke-width="4" pointer-events="none"/>`; }
+  if (ui.sel && ui.sel.kind === 'beaker') { const o = P.byId(S, ui.sel.id), bb = o && bbox(o); if (bb) s += `<rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${P.BH + 14}" rx="10" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4" pointer-events="none"/>`; }
+  if (A && A.maxI > 2e-4) s += `<g pointer-events="none"><rect x="12" y="10" width="318" height="50" rx="8" fill="var(--panel)" stroke="var(--line)" opacity=".95"/><circle cx="30" cy="27" r="6" fill="var(--electron)" stroke="#0e151c" stroke-opacity=".5"/><text x="46" y="31" font-size="13.5" fill="var(--ink)">électrons e⁻ (de − vers +)</text><path d="M24,44 L32,50 L24,56" transform="translate(0,-2)" fill="none" stroke="#0e151c" stroke-opacity=".7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24,44 L32,50 L24,56" transform="translate(0,-2)" fill="none" stroke="var(--current)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="52" font-size="13.5" fill="var(--ink)">courant I, sens conventionnel (de + vers −)</text></g>`;
+  if (!S.objs.length) s += `<text x="600" y="330" font-size="22" text-anchor="middle" fill="var(--muted)" pointer-events="none">Paillasse vide. Glisse du matériel depuis le tiroir.</text>`;
+  if (ui.mode && ui.mode.type === 'pour') s += `<text x="600" y="40" font-size="20" text-anchor="middle" font-weight="600" fill="var(--accent)" pointer-events="none">Clique sur le bécher de destination</text>`;
+  return s;
+}
+let lastT = 0;
+function render(t) {
+  const dt = lastT ? Math.min(0.2, (t - lastT) / 1000) : 0; lastT = t;
+  if (!A) return;
+  for (const m of S.objs.filter(o => o.type === 'motor')) { const M = A.motors[m.id]; if (M && M.on) ui.spin[m.id] = (ui.spin[m.id] || 0) + M.dir * (2 + M.speed * 22) * dt; }
+  const bs = S.objs.filter(o => o.type === 'beaker');
+  let back = '', mid = '', front = '', inst = '';
+  for (const b of bs) { back += beakerBack(b, t); front += '<g pointer-events="none">' + beakerFront(b, t) + '</g>'; }
+  for (const e of S.objs.filter(o => o.type === 'electrode')) mid += electrodeSVG(e, t);
+  for (const br of S.objs.filter(o => o.type === 'bridge')) mid += bridgeSVG(br, t);
+  for (const o of S.objs) { if (o.type === 'motor') inst += motorSVG(o, t); }
+  const lb = $('#loupeBox'); if (lb.hidden === !!ui.loupe) lb.hidden = !ui.loupe; if (ui.loupe) $('#loupeSvg').innerHTML = loupeSVG(t);
+  scene.innerHTML = back + mid + front + inst + wiresSVG(t);
+  overlay.innerHTML = termsSVG() + overlaySVG(t);
+}
+function animating(t) {
+  if (ui.micro || ui.loupe || ui.focus.length || ui.wire || ui.drag) return true;
+  if (ui.stir && ui.stir.until > t) return true;
+  for (const k in ui.flash) if (ui.flash[k] > t) return true;
+  if (S.objs.some(o => o.type === 'electrode' && o.coat && o.slot)) return true;
+  if (A && S.objs.some(o => o.type === 'electrode' && A.el[o.id] && A.el[o.id].direct)) return true;
+  return !!A && A.maxI > 2e-4;
+}
+let lastFrame = 0;
+function loop(t) {
+  if (t - lastFrame > 30 && (ui.dirty || animating(t))) { lastFrame = t; ui.dirty = false; render(t); }
+  requestAnimationFrame(loop);
+}
+/* ---------- questions ---------- */
+const els = () => S.objs.filter(o => o.type === 'electrode');
+const good = (e, m) => e.metal === m && !e.coat && A.el[e.id] && A.el[e.id].immersed && !A.el[e.id].ill;
+const motorOn = () => S.objs.some(o => o.type === 'motor' && A.motors[o.id] && A.motors[o.id].on);
+const EQ = 'Zn(s) + 2 Fe³⁺(aq) → Zn²⁺(aq) + 2 Fe²⁺(aq)';
+const norm = t => t.toLowerCase().replace(/[\s()^_]/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/⁺/g, '+').replace(/\+\+\+$/, '3+').replace(/\+\+$/, '2+').replace(/^([a-z]+)\+([23])$/, '$1$2+').replace(/^([a-z]+[23]\+)aq$/, '$1');
+const coefOf = x => { const v = String(x.k || '').trim(); return v === '' ? 1 : +v; };
+function checkRx() {
+  const R = ui.rx, all = [...R.r, ...R.p];
+  if (all.some(x => !x.t.trim() || !x.s)) return 'Complète les quatre espèces : la formule et l’état de chacune. Un nombre stœchiométrique égal à 1 peut rester vide.';
+  const sp = arr => arr.map(x => norm(x.t)).sort().join('+');
+  if (sp(R.r) !== ['fe3+', 'zn'].sort().join('+')) return 'Les réactifs ne sont pas les bons. Repère dans le panneau Données le meilleur oxydant et le meilleur réducteur parmi les espèces dont tu disposes.';
+  if (R.p.some(x => norm(x.t) === 'fe')) return 'Le fer métallique Fe(s) n’est pas le produit attendu. L’ion Fe³⁺ appartient à deux couples : lequel fait de Fe³⁺ l’oxydant le plus fort ?';
+  if (sp(R.p) !== ['fe2+', 'zn2+'].sort().join('+')) return 'Les réactifs sont bons, mais pas les produits. Que devient chaque réactif après avoir réagi ?';
+  const ST = { zn: 's', 'fe3+': 'aq', 'zn2+': 'aq', 'fe2+': 'aq' };
+  if (all.some(x => x.s !== ST[norm(x.t)])) return 'Les espèces sont bonnes, mais vérifie l’état de la matière de chacune : (s) solide ou (aq) aqueux ?';
+  const cf = {}; all.forEach(x => { cf[norm(x.t)] = coefOf(x); });
+  if (Object.values(cf).some(v => !(v > 0) || v % 1)) return 'Les nombres stœchiométriques doivent être des nombres entiers positifs.';
+  if (cf.zn !== cf['zn2+'] || cf['fe3+'] !== cf['fe2+'] || cf['fe3+'] !== 2 * cf.zn) return 'L’équation n’est pas équilibrée. Les éléments ET les charges électriques doivent être conservés : combien d’électrons cède un atome de zinc, combien en capte un ion Fe³⁺ ?';
+  if (cf.zn !== 1) return 'L’équation est équilibrée, mais utilise les plus petits nombres entiers possibles.';
+  return '';
+}
+const bkOf = e => e.slot ? P.byId(S, e.slot.beaker) : null;
+const cOf = b => (b && A.bc[b.id]) || {};
+/* pile réussie : moteur en marche, zinc à l'anode hors de toute solution d'ions Fe³⁺, graphite à la cathode dans la solution d'ions Fe³⁺, deux béchers distincts */
+function pileOK() {
+  if (!motorOn()) return false;
+  const st = e => A.el[e.id] || {};
+  const z = els().filter(e => e.metal === 'Zn' && st(e).immersed && !st(e).direct && (st(e).I || 0) < -1e-4);
+  const c = els().filter(e => e.metal === 'C' && st(e).immersed && ((st(e).c || {})['Fe3+'] || 0) > 1e-3 && (st(e).I || 0) > 1e-4);
+  return z.some(a => c.some(k => st(a).b !== st(k).b));
+}
+const HALF = { c: { role: 'cathode', r: ['fe3+', 'aq', 1], p: ['fe2+', 'aq', 0] }, zn: { role: 'anode', r: ['zn', 's', 0], p: ['zn2+', 'aq', 2] } };
+function checkEq() {
+  const Q = ui.qa; for (const k of ['c', 'zn']) { const q = Q[k]; if (!q.r.t.trim() || !q.p.t.trim() || !q.r.s || !q.p.s) return 'Complète les deux demi-équations : formules, états de la matière et nombre d’électrons.'; }
+  for (const k of ['zn', 'c']) {
+    const q = Q[k], H = HALF[k], nm = k === 'c' ? 'Électrode de graphite' : 'Lame de zinc', ne = s => { const v = String(s.e).trim(); return v === '' ? 0 : +v; };
+    if (k === 'c' && [q.r.t, q.p.t].some(x => norm(x) === 'c')) return 'Électrode de graphite : le graphite est inerte, il ne réagit pas. Quelle espèce de la solution capte les électrons à sa surface ?';
+    if (k === 'c' && norm(q.p.t) === 'fe') return 'Électrode de graphite : observe-la à la loupe, aucun dépôt de fer ne se forme à sa surface. Quel couple intervient vraiment ?';
+    if (norm(q.r.t) !== H.r[0] || norm(q.p.t) !== H.p[0]) return nm + ' : les espèces de la demi-équation ne sont pas les bonnes. Quelle espèce est consommée, quelle espèce est formée ?';
+    if (q.r.s !== H.r[1] || q.p.s !== H.p[1]) return nm + ' : vérifie l’état de la matière de chaque espèce.';
+    if (ne(q.r) !== H.r[2] || ne(q.p) !== H.p[2]) return nm + ' : vérifie le nombre d’électrons et le côté de la flèche où ils se trouvent (la charge électrique doit être conservée).';
+  }
+  return '';
+}
+function checkQa() {
+  const Q = ui.ac; if (!Q.anode || !Q.cathode) return 'Choisis une électrode pour l’anode et une pour la cathode.';
+  if (Q.anode === Q.cathode) return 'Une même électrode ne peut pas être à la fois l’anode et la cathode.';
+  if (Q.anode !== 'Zn' || Q.cathode !== 'C') return 'Rappel : l’oxydation a lieu à l’anode et la réduction à la cathode. À la surface de quelle électrode a lieu l’oxydation ?';
+  return '';
+}
+const CH = [
+  { id: 'q1', t: 'Quelle réaction ?', x: 'À partir des espèces chimiques à votre disposition, quelle réaction spontanée peut avoir lieu ? Écrivez son équation avec les nombres stœchiométriques.', form: true, check: checkRx,
+    ans: () => `<div class="eq">${EQ}</div>Fe³⁺ appartient à deux couples, mais c’est dans le couple Fe³⁺/Fe²⁺ (E° = +0,77 V) qu’il est l’oxydant le plus fort ; Zn est le meilleur réducteur. Chaque atome de zinc cède 2 électrons, chaque ion Fe³⁺ n’en capte qu’un : il faut donc 2 ions Fe³⁺ pour un atome de zinc.` },
+  { id: 'q2', t: 'Construire la pile', x: 'À l’aide du matériel disponible, fabriquez une pile capable d’allumer l’ampoule.', auto: true, ok: () => pileOK(),
+    ans: () => 'La lame de zinc trempe dans une solution sans ions Fe³⁺ (ZnSO₄ ou NaCl) ; l’électrode de graphite trempe dans la solution de Fe₂(SO₄)₃ ; un pont salin relie les deux béchers et l’ampoule est branchée entre les deux électrodes. Les électrons cédés par le zinc traversent le fil et l’ampoule jusqu’au graphite, où les ions Fe³⁺ les captent. La loupe 🔍 montre ce qui se passe à la surface des électrodes.' },
+  { id: 'q3', t: 'Les demi-équations', x: 'Écrivez la demi-équation qui a lieu à la surface de la lame de zinc et celle qui a lieu à la surface de l’électrode de graphite.', qa: 'eq', verify: true, check: checkEq,
+    ans: () => '<div class="eq">Zn(s) → Zn²⁺(aq) + 2 e⁻<br>Fe³⁺(aq) + e⁻ → Fe²⁺(aq)</div>Le zinc s’oxyde : la lame s’amincit. Les ions Fe³⁺ se réduisent en ions Fe²⁺, qui restent dissous : aucun dépôt sur le graphite, qui ne fait que conduire les électrons. La solution passe peu à peu de l’orangé au vert pâle.' },
+  { id: 'qa', t: 'Anode et cathode', x: 'Quelle électrode correspond à l’anode et quelle électrode correspond à la cathode ?', html: true, qa: 'role', verify: true, check: checkQa,
+    ans: () => '<div class="eq">Anode (Zn) : Zn(s) → Zn²⁺(aq) + 2 e⁻<br>Cathode (graphite) : Fe³⁺(aq) + e⁻ → Fe²⁺(aq)</div>Le zinc s’oxyde à l’<b>anode</b> (pôle négatif) ; les ions Fe³⁺ se réduisent à la surface du graphite, la <b>cathode</b> (pôle positif).' }
+];
+CH.forEach(c => { if (!c.ok) c.ok = () => !!ui.okq[c.id]; });
+function verify(id) {
+  const c = CH.find(q => q.id === id); if (!c || !c.check) return;
+  const m = c.check(); ui.msg[id] = m;
+  if (!m) ui.okq[id] = true;
+  checkChallenges(); refreshPanel();
+}
+function checkChallenges() {
+  checkWin();
+  for (const c of CH) if (!done[c.id]) {
+    let r = false; try { r = c.ok(); } catch (e) {}
+    if (r) { done[c.id] = true; if (c.id === 'qa') { ui.poles = true; ui.dirty = true; } ui.autoOpen = true; toast('Bien joué : ' + c.t, 3200); okMark(); renderData(); buildDrawer(); renderObs(); refreshPanel(); }
+    else break;
+  }
+}
+function okMark() { const m = $('#okmark'); if (!m) return; m.hidden = false; m.classList.remove('go'); void m.offsetWidth; m.classList.add('go'); clearTimeout(okMark.t); okMark.t = setTimeout(() => { m.hidden = true; }, 1300); }
+function checkWin() {
+  if (ui.won) return; let ok = false; try { ok = pileOK(); } catch (e) {}
+  if (ok) { ui.won = true; ui.hint = 'all'; showWin(); renderSelbar(); ui.dirty = true; }
+}
+function showWin() {
+  const w = $('#win'), cf = $('#confetti'); let h = '';
+  for (let i = 0; i < 90; i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:hsl(${Math.floor(Math.random() * 360)},80%,55%);animation-delay:${(Math.random() * 2.5).toFixed(2)}s;animation-duration:${(2.8 + Math.random() * 2.4).toFixed(2)}s;transform:rotate(${Math.floor(Math.random() * 360)}deg)"></i>`;
+  cf.innerHTML = h; w.hidden = false;
+}
+
+/* ---------- panneaux ---------- */
+const BRIDGE_IDS = new Set(['no-bridge', 'bridge-ends', 'bridge-dry', 'bridge-empty', 'bridge-agcl']);
+function fmtT(s) { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function renderObs() {
+  const ms = S.objs.filter(o => o.type === 'motor'), cur = A.maxI > 2e-4 ? f(A.maxI * 1000, 0) + ' mA' : '0 mA';
+  const on = ms.find(m => A.motors[m.id].on), wiredM = ms.find(m => A.wired.has(m.id + ':a') && A.wired.has(m.id + ':b'));
+  const U = wiredM ? f(Math.abs(A.motors[wiredM.id].V), 2) + ' V' : '—';
+  const lamp = ms.length ? (on ? 'allumée' : 'éteinte') : '—', lsub = ms.length ? (on ? 'la pile débite' : 's’allume vers 0,6 V') : 'pas d’ampoule';
+  $('#obs').innerHTML = `<div><b>Courant</b><span class="val">${cur}</span><span class="sub">Tension : <b class="mono" style="color:var(--ink);font-size:14px">${U}</b><br>aux bornes de l’ampoule</span></div><div><b>Ampoule</b><span class="val" style="font-family:var(--font);font-size:15px">${lamp}</span><span class="sub">${lsub}</span></div><div><b>Durée</b><span class="val">${fmtT(ui.runT)}</span><span class="sub">de fonctionnement</span></div>`;
+  const n = CH.filter(c => done[c.id]).length; const pb = $('#pbar'); pb.setAttribute('aria-valuenow', n); pb.setAttribute('aria-valuemax', CH.length); $('#pfill').style.width = (100 * n / CH.length) + '%'; $('#plab').textContent = n < CH.length ? `Étape ${n + 1} sur ${CH.length}` : 'Pile terminée !';
+}
+const stSel = (side, i, v) => `<select class="st" data-rx data-side="${side}" data-i="${i}" data-part="s" aria-label="état de la matière">${[['', 'état'], ['s', '(s) solide'], ['aq', '(aq) aqueux'], ['l', '(l) liquide'], ['g', '(g) gaz']].map(([k, l]) => `<option value="${k}"${v === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+const spIn = (side, i, v) => `<input class="sp" data-rx data-side="${side}" data-i="${i}" data-part="t" value="${v.replace(/"/g, '&quot;')}" placeholder="formule" autocomplete="off" spellcheck="false" aria-label="formule">`;
+function paneForm(c) {
+  const R = ui.rx, cf = (side, i) => `<input class="sp" style="width:40px;text-align:center" data-rx data-side="${side}" data-i="${i}" data-part="k" value="${String(R[side][i].k || '').replace(/"/g, '&quot;')}" placeholder="1" inputmode="numeric" autocomplete="off" aria-label="nombre stœchiométrique">`, blk = (side, i) => `<span class="blk"><span style="display:flex;gap:4px">${cf(side, i)}${spIn(side, i, R[side][i].t)}</span>${stSel(side, i, R[side][i].s)}</span>`;
+  return `<div class="brief"><div class="rxform"><div class="rxbox rxr"><div class="rxhead">RÉACTIFS <small>(avant la réaction)</small></div><div class="rxline">${blk('r', 0)}<b>+</b>${blk('r', 1)}</div></div><div class="rxarrow">⬇ il se forme ⬇</div><div class="rxbox rxp"><div class="rxhead">PRODUITS <small>(après la réaction)</small></div><div class="rxline">${blk('p', 0)}<b>+</b>${blk('p', 1)}</div></div></div></div>`;
+}
+function paneOne() { const q = ui.q7; return `<div class="brief"><div class="rxline"><span class="blk">${spIn('q7', 0, q.t)}${stSel('q7', 0, q.s)}</span></div></div>`; }
+function paneChecks() { return `<div class="brief">` + Q2.map(([k, l]) => `<label class="chk"><input type="checkbox" data-q2="${k}"${ui.q2[k] ? ' checked' : ''}> ${l}</label>`).join('') + '</div>'; }
+function paneMcq(c) {
+  const a = ui.ans[c.id], right = c.ok();
+  return '<div class="row" style="flex-direction:column">' + c.opts.map(([k, l]) => { const picked = a === k; const st = picked ? (right ? 'border-color:var(--ok);background:var(--ok-soft)' : 'border-color:var(--bad);background:var(--bad-soft)') : ''; return `<button class="btn" style="text-align:left;${st}" data-act="ans" data-q="${c.id}" data-k="${k}" ${right ? 'disabled' : ''}>${l}</button>`; }).join('') + '</div>' + (a !== undefined && !right ? '<span class="pill bad">Pas tout à fait, réessaie</span>' : '');
+}
+function paneRoles() {
+  return '<div class="brief">' + ROLES.map(([k, l, ok]) => { const v = ui.qr[k] || '', bad = ui.msg.qr && v && v !== ok; return `<div class="roleRow"><span class="rl mono">${l}</span><select class="st${bad ? ' bad' : ''}" data-qr="${k}">${ROLE_OPTS.map(([o, t]) => `<option value="${o}"${v === o ? ' selected' : ''}>${t}</option>`).join('')}</select>${bad ? '<b class="x">✗</b>' : ''}</div>`; }).join('') + '</div>';
+}
+const qaSt = (k, side, v) => `<select class="st" data-qa="${k}.${side}.s" aria-label="état de la matière">${[['', 'état'], ['s', '(s) solide'], ['aq', '(aq) aqueux'], ['l', '(l) liquide'], ['g', '(g) gaz']].map(([o, l]) => `<option value="${o}"${v === o ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+function paneQa(mode) {
+  if (mode === 'role') { const sel = (k, nm) => `<div class="roleRow"><span class="rl">${nm}</span><select class="st" data-ac="${k}"><option value="">électrode…</option>${['C', 'Zn'].map(v => `<option value="${v}"${ui.ac[k] === v ? ' selected' : ''}>${v}</option>`).join('')}</select></div>`; return '<div class="brief">' + sel('anode', 'Anode') + sel('cathode', 'Cathode') + '</div>'; }
+  const el = (k, nm) => { const q = ui.qa[k], side = (s, lab, cls) => `<div class="rxbox ${cls}"><div class="rxhead">${lab}</div><div class="rxline"><span class="blk"><input class="sp" data-qa="${k}.${s}.t" value="${q[s].t.replace(/"/g, '&quot;')}" placeholder="formule" autocomplete="off" spellcheck="false" aria-label="formule">${qaSt(k, s, q[s].s)}</span><b>+</b><label class="ne"><input type="number" min="0" max="4" data-qa="${k}.${s}.e" value="${q[s].e}" aria-label="nombre d’électrons"> e⁻</label></div></div>`;
+    return `<div class="qael"><div class="qahead"><b>À la surface ${nm}</b></div><div class="rxform">${side('r', 'RÉACTIF <small>(+ électrons éventuels)</small>', 'rxr')}<div class="rxarrow">⬇</div>${side('p', 'PRODUIT <small>(+ électrons éventuels)</small>', 'rxp')}</div></div>`; };
+  return '<div class="brief">' + el('zn', 'de la lame de zinc') + el('c', 'de l’électrode de graphite') + '</div>';
+}
+function paneQz() {
+  const sel = k => `<select class="st" data-qz="${k}"><option value="">choisir…</option><option value="zn"${ui.qz[k] === 'zn' ? ' selected' : ''}>la lame de zinc</option><option value="c"${ui.qz[k] === 'c' ? ' selected' : ''}>l’électrode de graphite</option></select>`;
+  return `<div class="brief"><div class="roleRow qz"><span class="rl mono">Na⁺ (aq)</span><span>vers le bécher contenant</span>${sel('na')}</div><div class="roleRow qz"><span class="rl mono">Cl⁻ (aq)</span><span>vers le bécher contenant</span>${sel('cl')}</div></div>`;
+}
+function paneDefis() {
+  const cur = CH.find(c => !done[c.id]) || null;
+  if (!ui.openCh || (ui.autoOpen && cur)) { ui.openCh = cur ? cur.id : ui.openCh; ui.autoOpen = false; }
+  let h = '';
+  for (const c of CH) {
+    if (!done[c.id] && c !== cur) break;
+    const i = CH.indexOf(c), op = ui.openCh === c.id;
+    h += `<button class="ch ${done[c.id] ? 'done' : ''}" data-act="openCh" data-id="${c.id}" aria-current="${!!cur && cur.id === c.id}"><span class="n">${done[c.id] ? '✓' : i + 1}</span><span><b>${c.t}</b></span></button>`;
+    if (!op) continue;
+    h += `<div class="chbody"><p>${c.x}</p>`;
+    if (c.mcq) h += paneMcq(c);
+    if (c.checks) h += paneChecks();
+    if (c.form) h += paneForm(c);
+    if (c.roles) h += paneRoles();
+    if (c.qa) h += paneQa(c.qa);
+    if (c.qz) h += paneQz();
+    if (c.check && !done[c.id]) { h += `<div class="row"><button class="btn primary" data-act="chk" data-q="${c.id}">Vérifier</button></div>`; if (ui.msg[c.id]) h += `<div class="hint"><small>À revoir</small>${ui.msg[c.id]}</div>`; }
+    if (done[c.id]) h += `<div class="hint" style="border-color:var(--ok);background:var(--ok-soft)"><small style="color:var(--ok)">Réponse</small>${c.ans()}</div>`;
+    h += '</div>';
+  }
+  return h;
+}
+function renderData() {
+  let h = `<div class="dcols"><div><h3>Données</h3><table><tr><th>Couple</th><th style="text-align:right">E° (V)</th></tr>`;
+  const CPL = [['Cl₂(g) / Cl⁻(aq)', 1.36], ['Fe³⁺(aq) / Fe²⁺(aq)', 0.77], ['Fe³⁺(aq) / Fe(s)', -0.04], ['Zn²⁺(aq) / Zn(s)', -0.76], ['Na⁺(aq) / Na(s)', -2.71]];
+  for (const [l, v] of CPL) h += `<tr><td>${l}</td><td class="num">${v > 0 ? '+' : '−'}${f(Math.abs(v))}</td></tr>`;
+  h += `</table></div><div class="dnote"><p>Lors d’une réaction spontanée, le meilleur réducteur réagit toujours avec le meilleur oxydant des couples mis en jeu.</p>`;
+  h += `<p><b>Électrode de graphite (C)</b> : le graphite est inerte, c’est-à-dire qu’il ne réagit pas, mais il conduit l’électricité.</p>`;
+  h += `<p><b>Couleurs en solution</b> : les ions Fe³⁺ donnent une teinte orangée, les ions Fe²⁺ une teinte vert pâle ; les ions Zn²⁺, Na⁺, Cl⁻ et SO₄²⁻ sont incolores.</p>`;
+  if (done.q1) h += `<p class="dnew"><b>Réaction spontanée</b> : <span class="mono">${EQ}</span></p>`;
+  if (done.qa) h += `<p class="dnew"><b>Anode</b> : lame de zinc · <span class="mono">Zn(s) → Zn²⁺(aq) + 2 e⁻</span> (oxydation)</p><p class="dnew"><b>Cathode</b> : électrode de graphite · <span class="mono">Fe³⁺(aq) + e⁻ → Fe²⁺(aq)</span> (réduction)</p>`;
+  else if (done.q3) h += `<p class="dnew"><b>Lame de zinc</b> : <span class="mono">Zn(s) → Zn²⁺(aq) + 2 e⁻</span></p><p class="dnew"><b>Électrode de graphite</b> : <span class="mono">Fe³⁺(aq) + e⁻ → Fe²⁺(aq)</span></p>`;
+  h += `</div></div>`;
+  $('#data').innerHTML = h;
+}
+function refreshPanel() {
+  renderObs();
+  const st = pane.scrollTop;
+  pane.innerHTML = paneDefis();
+  pane.scrollTop = st;
+  renderSelbar();
+}
+function selDesc() {
+  const sl = ui.sel; if (!sl) return null; return P.byId(S, sl.id) || (sl.kind === 'wire' ? S.wires.find(w => w.id === sl.id) : null);
+}
+function renderSelbar() {
+  const sl = ui.sel, o = selDesc();
+  const micro = `<button class="btn ${ui.loupe ? 'primary' : ''}" data-act="loupe" style="margin-left:auto" ${ui.won ? '' : 'disabled title="Disponible quand la pile fonctionne"'}>🔍 Loupe</button><button class="btn ${ui.micro ? 'primary' : ''}" data-act="micro">${ui.micro ? 'Masquer les ions' : 'Voir les ions'}</button>`;
+  if (ui.mode && ui.mode.type === 'pour') { selbar.innerHTML = `<span class="what"><b>Verser ${ui.mode.frac === 1 ? 'tout' : 'la moitié'}</b> : clique sur le bécher de destination.</span><button class="btn" data-act="cancel">Annuler</button>`; return; }
+  if (!sl || !o) { selbar.innerHTML = `<span class="what">Glisse le matériel depuis le tiroir. Clique sur un objet pour voir ses actions.</span>${micro}`; return; }
+  let h = '';
+  if (sl.kind === 'beaker') {
+    const [l1, l2] = beakerTag(o), nb = S.objs.filter(q => q.type === 'beaker').length;
+    h = `<span class="what"><b>Bécher</b> · ${l1}${l2 ? ' · ' + l2 : ''}</span><button class="btn" data-act="pour" data-f="0.5" ${o.vol <= 0 || nb < 2 ? 'disabled' : ''}>Verser la moitié…</button><button class="btn" data-act="pour" data-f="1" ${o.vol <= 0 || nb < 2 ? 'disabled' : ''}>Tout verser…</button><button class="btn" data-act="empty" ${o.vol <= 0 && !Object.keys(o.solids).length ? 'disabled' : ''}>Vider</button><button class="btn danger" data-act="del">Retirer</button>`;
+  } else if (sl.kind === 'electrode') {
+    h = o.inert ? `<span class="what"><b>${o.metal === 'Bois' ? 'Bois' : 'Baguette en verre'}</b> · ne conduit pas l’électricité${o.slot ? '' : ' · hors du bécher'}</span><button class="btn danger" data-act="del">Retirer</button>` : `<span class="what"><b>Électrode de ${metalName(o.metal)}</b>${P.METALS[o.metal].graphite ? ' · inerte, conduit l’électricité' : ''}${o.coat ? ' · recouverte de ' + metalName(o.coat) : ''}${o.slot ? '' : ' · hors du bécher'}</span>${o.coat ? '<button class="btn primary" data-act="polish">Nettoyer la lame</button>' : ''}<button class="btn danger" data-act="del">Retirer</button>`;
+  } else if (sl.kind === 'bridge') {
+    h = `<span class="what"><b>Pont salin</b> · ${o.fill ? 'imbibé de ' + o.fill.label : 'vide'}</span>${o.fill ? '<button class="btn" data-act="dry">Vider le pont</button>' : ''}<button class="btn danger" data-act="del">Retirer</button>`;
+  } else if (sl.kind === 'wire') {
+    h = `<span class="what"><b>Fil à pinces crocodiles</b> · glisse une pince pour la déplacer</span><button class="btn danger" data-act="delwire">Retirer le fil</button>`;
+  } else h = `<span class="what"><b>Ampoule</b></span><button class="btn danger" data-act="del">Retirer</button>`;
+  selbar.innerHTML = h + micro;
+}
+/* ---------- tiroir ---------- */
+const ico = {
+  beaker: '<svg viewBox="0 0 30 34"><path d="M5 4 L7 29 Q7 31 10 31 H20 Q23 31 23 29 L25 4" fill="rgba(120,170,210,.25)" stroke="#5d86a3" stroke-width="2"/></svg>',
+  bridge: '<svg viewBox="0 0 30 34"><path d="M7 30 V10 H23 V30" fill="none" stroke="#5d86a3" stroke-width="7" stroke-linejoin="round"/><path d="M7 30 V10 H23 V30" fill="none" stroke="#efe6d2" stroke-width="4" stroke-linejoin="round"/></svg>',
+  motor: '<svg viewBox="0 0 30 34"><path d="M11 22 C11 19 6 16 6 11 A9 9 0 1 1 24 11 C24 16 19 19 19 22 Z" fill="#ffe08a" stroke="#8aa1b2" stroke-width="1.3"/><rect x="11" y="22" width="8" height="6" fill="#c3ccd5" stroke="#5d6a78" stroke-width=".8"/><rect x="8" y="28" width="14" height="4" rx="1" fill="#1d2329"/></svg>',
+  wire: c => `<svg viewBox="0 0 30 34"><path d="M7 8 C2 28 28 28 23 8" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><rect x="4" y="3" width="6" height="9" rx="2" fill="${c}" stroke="#0e151c"/><rect x="20" y="3" width="6" height="9" rx="2" fill="${c}" stroke="#0e151c"/></svg>`,
+  strip: c => `<svg viewBox="0 0 30 34"><rect x="12" y="3" width="6" height="28" rx="1.5" fill="${c}" stroke="#13202f" stroke-opacity=".5"/></svg>`,
+  flask: c => `<svg viewBox="0 0 30 34"><path d="M12 4 H18 V12 L26 29 Q27 31 25 31 H5 Q3 31 4 29 L12 12 Z" fill="${c}" fill-opacity=".55" stroke="#5d6a78" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  glass: '<svg viewBox="0 0 30 34"><rect x="12" y="3" width="6" height="28" rx="3" fill="rgba(185,222,240,.55)" stroke="#5d86a3" stroke-width="1.5"/></svg>',
+  water: '<svg viewBox="0 0 30 34"><path d="M15 4 C22 14 24 18 24 22 A9 9 0 0 1 6 22 C6 18 8 14 15 4Z" fill="#7fb4dc" stroke="#5d86a3" stroke-width="1.5"/></svg>'
+};
+const unlocked = k => true;
+const SOLCOL = { Fe2SO43: '#d9822b', ZnSO4: '#cfd6de', NaCl: '#e8ecef' };
+const concTxt = id => f(P.SALTS[id].c || 1, P.SALTS[id].c && P.SALTS[id].c < 1 ? 1 : 0) + ' mol/L';
+function buildDrawer() {
+  const lk = k => unlocked(k) ? '' : ' locked';
+  const lockIc = k => unlocked(k) ? '' : '<i class="lk" aria-hidden="true">🔒</i>';
+  let h = `<div><h3>Verrerie et montage</h3><div class="grp">
+    <button class="item" data-kind="beaker"><span class="ic">${ico.beaker}</span><span>Bécher<small>200 mL max</small></span></button>
+    <button class="item${lk('bridge')}" data-kind="bridge">${lockIc('bridge')}<span class="ic">${ico.bridge}</span><span>Pont salin</span></button>
+    <button class="item${lk('motor')}" data-kind="motor">${lockIc('motor')}<span class="ic">${ico.motor}</span><span>Ampoule<small>petite ampoule</small></span></button></div></div>`;
+  h += `<div><h3>Solutions</h3><div class="grp">` + P.SALT_ORDER.map(id => { const s = P.SALTS[id]; return `<button class="item" data-kind="solution" data-arg="${id}"><span class="ic">${ico.flask(SOLCOL[id])}</span><span>${s.formula}<small>${concTxt(id)} · +50 mL</small></span></button>`; }).join('') + `<button class="item" data-kind="water"><span class="ic">${ico.water}</span><span>Eau distillée<small>+50 mL</small></span></button></div></div>`;
+  h += `<div><h3>Matériaux</h3><div class="grp grid2">` + ['Zn', 'C'].map(m => { const M = P.METALS[m]; return `<button class="item" data-kind="electrode" data-arg="${m}"><span class="ic">${m === 'Verre' ? ico.glass : ico.strip(M.color)}</span><span>${m === 'Verre' ? 'Baguette' : M.sym}<small>${m === 'Verre' ? 'en verre' : m === 'Bois' ? 'bois' : M.name}</small></span></button>`; }).join('') + '</div></div>';
+  h += `<div><h3>Fils à pinces crocodiles</h3><div class="grp grid2">` + [['rouge', '#d23f31', 'Fil rouge'], ['noir', '#222a36', 'Fil noir'], ['vert', '#2e9d4f', 'Fil vert'], ['bleu', '#2f6fd0', 'Fil bleu']].map(([k, c, l]) => `<button class="item" data-kind="wire" data-arg="${k}"><span class="ic">${ico.wire(c)}</span><span>${l}</span></button>`).join('') + `</div><p class="note" style="margin-top:6px">Pose le fil, puis glisse chaque pince sur une borne.</p></div>`;
+  h += `<div><h3>Paillasse</h3><div class="grp"><button class="btn" data-act="reset" id="btnReset">Tout recommencer</button></div></div>`;
+  $('#drawer').innerHTML = h;
+}
+/* ---------- actions sur le matériel ---------- */
+function count(type) { return S.objs.filter(o => o.type === type).length; }
+function freeSpot(type) {
+  if (type === 'wire') return { x: 600, y: 150 + 34 * (S.wires.length % 8) };
+  const pts = { beaker: [[150, 600], [430, 600], [710, 600], [990, 600]], motor: [[1070, 330]], bridge: [[600, 250], [600, 170]], electrode: [[820, 290], [900, 290], [980, 290], [1060, 290], [740, 290], [1140, 290]] };
+  const list = pts[type] || [[600, 400]];
+  for (const p of list) { const bb = { x: p[0], y: p[1] }; if (!S.objs.some(o => o.type === type && Math.hypot(o.x - bb.x, o.y - bb.y) < 40)) return bb; }
+  return { x: 200 + Math.random() * 600, y: 300 };
+}
+function createObj(kind, arg, pos) {
+  const lim = kind === 'beaker' ? MAXB : LIM[kind], have = kind === 'wire' ? S.wires.length : count(kind);
+  if (lim && have >= lim) { const nm = { beaker: 'béchers', electrode: 'électrodes', bridge: 'ponts salins', motor: 'ampoules', wire: 'fils' }[kind]; toast('Il y a déjà assez de ' + nm + ' sur la paillasse.'); flagError('Matériel limité', 'Tu as déjà posé tout le matériel de ce type (' + nm + ') : retire-en un avant d’en reprendre.'); return null; }
+  const p = pos || freeSpot(kind); let o;
+  if (kind === 'beaker') o = P.add(S, 'beaker', clamp(p.x, 120, 1080), clamp(p.y, 330, 620));
+  else if (kind === 'electrode') o = P.add(S, 'electrode', clamp(p.x, 40, 1160), clamp(p.y, 100, 600), { metal: arg, inert: !!P.METALS[arg].inert });
+  else if (kind === 'bridge') { const b = P.add(S, 'bridge', 0, 0); b.a = { x: clamp(p.x - 70, 40, 1160), y: clamp(p.y, 100, 600), slot: null }; b.b = { x: clamp(p.x + 70, 40, 1160), y: clamp(p.y, 100, 600), slot: null }; o = b; }
+  else if (kind === 'wire') { o = P.addFreeWire(S, clamp(p.x, 100, 1100), clamp(p.y, 60, 760), arg); o.type = 'wire'; }
+  else o = P.add(S, kind, clamp(p.x, 70, 1130), clamp(p.y, 230, 780));
+  return o;
+}
+function beakerAt(p, pad) { pad = pad || 14; return S.objs.filter(o => o.type === 'beaker').find(b => p.x > b.x - HW - pad && p.x < b.x + HW + pad && p.y > b.y - P.BH - 40 && p.y < b.y + pad); }
+function applyTool(kind, arg, b) {
+  if (!b) { toast('Dépose-le dans un bécher.'); flagError('Pas dans un bécher', 'Les produits doivent être versés dans un bécher : dépose-le au-dessus d’un bécher.'); return; }
+  const now = performance.now(); ui.flash[b.id] = now + 700;
+  if (kind === 'water') {
+    const d = P.addWater(b, P.WATER_STEP);
+    if (d > 0) toast('+' + Math.round(d) + ' mL d’eau distillée' + (b.vol >= P.MAXV ? ' (bécher plein)' : '')); else { toast('Le bécher est plein.'); flagError('Bécher plein', 'Ce bécher contient déjà 200 mL : il ne peut plus rien recevoir.'); }
+  } else if (kind === 'solution') {
+    const d = P.addSolution(b, arg, P.WATER_STEP);
+    if (d > 0) toast('+' + Math.round(d) + ' mL de solution de ' + P.SALTS[arg].formula + ' (' + concTxt(arg) + ')' + (b.vol >= P.MAXV ? ' (bécher plein)' : '')+ '.');
+    else { toast('Le bécher est plein.'); flagError('Bécher plein', 'Ce bécher contient déjà 200 mL : il ne peut plus rien recevoir.'); }
+  }
+  changed();
+}
+const dbtn = $('#dbtn'), dpop = $('#dpop'), dcnt = $('#dcount');
+let blinkT = 0;
+function blink() { dbtn.classList.remove('blink'); void dbtn.offsetWidth; dbtn.classList.add('blink'); clearTimeout(blinkT); blinkT = setTimeout(() => dbtn.classList.remove('blink'), 4600); }
+function mistakes() { return DX.filter(d => d.kind === 'mistake' && d.sev !== 'improve' && (d.id !== 'el-wrong' || /graphite/.test(d.hints[0]))); }
+function flagError(title, text) { ui.adhoc = ui.adhoc.filter(a => a.until > Date.now()); ui.adhoc.push({ title, text, until: Date.now() + 9000 }); blink(); renderDanger(); setTimeout(renderDanger, 9100); }
+function renderDanger() {
+  const ms = mistakes(), ah = ui.adhoc.filter(a => a.until > Date.now()), n = ms.length + ah.length;
+  dcnt.hidden = !n; dcnt.textContent = n; dbtn.classList.toggle('on', n > 0);
+  let h = n ? '' : '<p class="dnone">Aucune erreur détectée pour l’instant.</p>';
+  for (const a of ah) h += `<div class="derr"><b>${a.title}</b><span>${a.text}</span></div>`;
+  for (const d of ms) h += `<div class="derr"><b>${d.title}</b><span>${d.hints[2]}</span></div>`;
+  dpop.innerHTML = h;
+}
+dbtn.addEventListener('mouseenter', () => { renderDanger(); dpop.hidden = false; });
+dbtn.addEventListener('mouseleave', () => { dpop.hidden = true; });
+dbtn.addEventListener('focus', () => { renderDanger(); dpop.hidden = false; });
+dbtn.addEventListener('blur', () => { dpop.hidden = true; });
+dbtn.addEventListener('click', () => { renderDanger(); dpop.hidden = !dpop.hidden; });
+function changed() {
+  const prev = {}; for (const e of els()) prev[e.id] = e.coat || null;
+  S.lockBridge = false; A = P.analyze(S); DX = P.diagnose(S, A);
+  for (const e of els()) if (e.coat && !prev[e.id] && e.slot) toast('Du ' + metalName(e.coat) + ' solide (orange) se dépose sur la lame de ' + metalName(e.metal) + ' : les électrons passent directement du ' + metalName(e.metal) + ' aux ions ' + P.IONS[P.METALS[e.coat].ion].label + '.', 6500);
+  if (ui.sel && !selDesc()) ui.sel = null;
+  const cur = new Set(mistakes().map(d => d.id)); let isNew = false; cur.forEach(id => { if (!ui.seenMist.has(id)) isNew = true; }); ui.seenMist = cur; if (isNew) blink();
+  renderDanger(); checkChallenges(); refreshPanel(); ui.dirty = true;
+}
+/* ---------- interactions sur la paillasse ---------- */
+function allTerms() { const out = []; for (const o of S.objs) for (const t of (o.inert ? [] : (P.TERMS[o.type] || []))) { const p = P.termPos(S, o.id + ':' + t); if (p) out.push({ tid: o.id + ':' + t, p }); } return out; }
+function termNear(p, excl) { let best = null, bd = 26; for (const t of allTerms()) { if (excl && t.tid.split(':')[0] === excl.split(':')[0]) continue; const d = Math.hypot(t.p.x - p.x, t.p.y - p.y); if (d < bd) { bd = d; best = t.tid; } } return best; }
+function select(kind, id) { ui.sel = kind ? { kind, id } : null; renderSelbar(); ui.dirty = true; }
+svg.addEventListener('pointerdown', e => {
+  if (e.button !== undefined && e.button > 0) return;
+  const el = e.target.closest('[data-kind]'), p = svgPt(e);
+  if (ui.mode && ui.mode.type === 'pour') {
+    if (el && el.dataset.kind === 'obj') { const o = P.byId(S, el.dataset.id); if (o && o.type === 'beaker') {
+      const r = P.pour(S, ui.mode.from, o.id, ui.mode.frac); ui.flash[o.id] = performance.now() + 700;
+      if (r.ok) toast('Tu as versé ' + Math.round(r.moved) + ' mL' + (r.over ? ' (le bécher est plein)' : '') + '.');
+      else { toast('Impossible de verser ici.'); flagError('Versement impossible', r.why === 'same' ? 'Tu ne peux pas verser un bécher dans lui-même.' : 'Le bécher de départ est vide ou le bécher d’arrivée est plein.'); }
+      ui.mode = null; changed(); return; } }
+    ui.mode = null; renderSelbar(); ui.dirty = true; return;
+  }
+  if (!el) { select(null); return; }
+  e.preventDefault(); svg.setPointerCapture(e.pointerId);
+  const k = el.dataset.kind;
+  if (k === 'lx') { ui.loupe = false; renderSelbar(); ui.dirty = true; return; }
+  if (k === 'term') { ui.wire = { from: el.dataset.tid, x: p.x, y: p.y, moved: false }; ui.dirty = true; return; }
+  if (k === 'wire') { select('wire', el.dataset.id); return; }
+  if (k === 'wend') { const w = S.wires.find(x => x.id === el.dataset.id), end = el.dataset.end, q = P.wireEnd(S, w, end); select('wire', w.id); ui.drag = { kind: 'wend', w, end, off: { x: p.x - q.x, y: p.y - q.y }, start: p, moved: false }; return; }
+  if (k === 'obj') {
+    const o = P.byId(S, el.dataset.id); if (!o) return; select(o.type, o.id);
+    if (o.type === 'electrode') { const q = P.elPos(S, o); ui.drag = { kind: 'electrode', o, self: o, off: { x: p.x - q.x, y: p.y - q.y }, start: p, moved: false }; }
+    else if (o.type === 'bridge') { const A0 = P.endPos(S, o, 'a'), B0 = P.endPos(S, o, 'b'); ui.drag = { kind: 'bridge', o, A0, B0, start: p, moved: false }; }
+    else ui.drag = { kind: 'free', o, off: { x: p.x - o.x, y: p.y - o.y }, start: p, moved: false };
+  }
+  if (k === 'bend') {
+    const o = P.byId(S, el.dataset.id), end = el.dataset.end; select('bridge', o.id); const q = P.endPos(S, o, end);
+    ui.drag = { kind: 'bend', o, end, self: o[end], off: { x: p.x - q.x, y: p.y - q.y }, start: p, moved: false };
+  }
+});
+svg.addEventListener('pointermove', e => {
+  const p = svgPt(e);
+  if (ui.wire) { ui.wire.x = p.x; ui.wire.y = p.y; ui.hoverTerm = P.nearestTerm(S, p, 26, ui.wire.from.split(':')[0]); ui.dirty = true; return; }
+  const d = ui.drag; if (!d) return;
+  if (!d.moved && Math.hypot(p.x - d.start.x, p.y - d.start.y) < 4) return;
+  d.moved = true;
+  if (d.kind === 'free') { d.o.x = clamp(p.x - d.off.x, 120, 1130); d.o.y = clamp(p.y - d.off.y, d.o.type === 'beaker' ? 330 : 200, d.o.type === 'beaker' ? 620 : 780); }
+  else if (d.kind === 'wend') {
+    const w = d.w; if (w[d.end]) { const q = P.wireEnd(S, w, d.end); w['p' + d.end] = { x: q.x, y: q.y }; w[d.end] = null; }
+    const np = { x: clamp(p.x - d.off.x, 20, 1180), y: clamp(p.y - d.off.y, 40, 800) }; w['p' + d.end] = np;
+    const other = w[d.end === 'a' ? 'b' : 'a']; ui.hoverTerm = P.nearestTerm(S, np, 34, other ? other.split(':')[0] : null);
+  } else if (d.kind === 'electrode') {
+    const o = d.o; if (o.slot) { const q = P.elPos(S, o); o.x = q.x; o.y = q.y; o.slot = null; }
+    o.x = clamp(p.x - d.off.x, 30, 1170); o.y = clamp(p.y - d.off.y, 100, 600);
+    ui.showSlots = true; ui.hoverSlot = P.nearestSlot(S, { x: o.x, y: o.y }, o, 62);
+  } else if (d.kind === 'bend') {
+    const en = d.o[d.end]; if (en.slot) { const q = P.endPos(S, d.o, d.end); en.x = q.x; en.y = q.y; en.slot = null; }
+    en.x = clamp(p.x - d.off.x, 30, 1170); en.y = clamp(p.y - d.off.y, 100, 600);
+    ui.showSlots = true; ui.hoverSlot = P.nearestSlot(S, { x: en.x, y: en.y }, en, 62);
+  } else if (d.kind === 'bridge') {
+    const dx = p.x - d.start.x, dy = p.y - d.start.y;
+    for (const [k, s0] of [['a', d.A0], ['b', d.B0]]) { const en = d.o[k]; en.slot = null; en.x = clamp(s0.x + dx, 30, 1170); en.y = clamp(s0.y + dy, 100, 600); }
+    ui.showSlots = true; ui.hoverSlot = null;
+  }
+  ui.dirty = true;
+});
+function endDrag() {
+  if (ui.wire) {
+    const w = ui.wire, tgt = ui.hoverTerm; ui.wire = null; ui.hoverTerm = null;
+    if (tgt) { const nw = P.addWire(S, w.from, tgt); if (nw) { toast('Fil branché.'); changed(); return; } else { toast('Ces deux bornes ne peuvent pas être reliées ainsi.'); flagError('Branchement impossible', 'Un fil doit relier deux appareils différents, et pas deux fois les mêmes bornes.'); } }
+    ui.dirty = true; return;
+  }
+  const d = ui.drag; if (!d) return; ui.drag = null; ui.showSlots = false;
+  if (d.moved) {
+    if (d.kind === 'electrode') { const sl = P.nearestSlot(S, { x: d.o.x, y: d.o.y }, d.o, 62); if (sl) { d.o.slot = sl; } }
+    else if (d.kind === 'bend') { const en = d.o[d.end], sl = P.nearestSlot(S, { x: en.x, y: en.y }, en, 62); if (sl) en.slot = sl; }
+    else if (d.kind === 'bridge') for (const k of ['a', 'b']) { const en = d.o[k], sl = P.nearestSlot(S, { x: en.x, y: en.y }, en, 62); if (sl) en.slot = sl; }
+    else if (d.kind === 'wend') {
+      const other = d.w[d.end === 'a' ? 'b' : 'a'], tid = P.nearestTerm(S, d.w['p' + d.end], 34, other ? other.split(':')[0] : null); ui.hoverTerm = null;
+      if (tid && P.attachWire(S, d.w, d.end, tid)) toast('Pince branchée.');
+      else if (P.nearestTerm(S, d.w['p' + d.end], 34)) { toast('Impossible de brancher ici.'); flagError('Branchement impossible', 'Les deux pinces d’un même fil doivent aller sur deux appareils différents.'); }
+    }
+    ui.hoverSlot = null; changed();
+  } else ui.dirty = true;
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { ui.mode = null; ui.wire = null; select(null); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && ui.sel && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) { e.preventDefault(); act('del'); }
+});
+
+/* ---------- glisser depuis le tiroir ---------- */
+const drawer = $('#drawer'), stage = $('#stage');
+drawer.addEventListener('pointerdown', e => {
+  const it = e.target.closest('.item'); if (!it || e.button > 0) return;
+  if (it.classList.contains('locked')) { toast('Pas encore disponible : réussis d’abord le défi en cours.'); return; }
+  const kind = it.dataset.kind, arg = it.dataset.arg, label = it.querySelector('span:not(.ic)').firstChild.textContent;
+  const ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.textContent = label; ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; ghost.hidden = true; document.body.appendChild(ghost);
+  const sx = e.clientX, sy = e.clientY; let moved = false;
+  const needsBeaker = kind === 'water' || kind === 'solution';
+  const mv = ev => {
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; moved = true; ghost.hidden = false;
+    ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+    const r = svg.getBoundingClientRect();
+    if (needsBeaker && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) { const b = beakerAt(svgPt(ev)); const id = b ? b.id : null; if (id !== ui.hoverBeaker) { ui.hoverBeaker = id; ui.dirty = true; } }
+    else if (ui.hoverBeaker) { ui.hoverBeaker = null; ui.dirty = true; }
+  };
+  const up = ev => {
+    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ghost.remove();
+    const hb = ui.hoverBeaker; ui.hoverBeaker = null; ui.dirty = true;
+    const r = svg.getBoundingClientRect(), inside = ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom;
+    if (!moved) {
+      if (needsBeaker) { const b = ui.sel && ui.sel.kind === 'beaker' ? P.byId(S, ui.sel.id) : null; if (b) applyTool(kind, arg, b); else toast('Fais glisser cet élément sur un bécher (ou sélectionne un bécher puis clique ici).'); return; }
+      const o = createObj(kind, arg); if (o) { select(o.type, o.id); changed(); } return;
+    }
+    if (!inside) return;
+    const pt = svgPt(ev);
+    if (needsBeaker) { applyTool(kind, arg, beakerAt(pt)); return; }
+    const o = createObj(kind, arg, pt); if (!o) return;
+    if (o.type === 'electrode') { const sl = P.nearestSlot(S, { x: o.x, y: o.y }, o, 62); if (sl) o.slot = sl; }
+    if (o.type === 'bridge') for (const k of ['a', 'b']) { const sl = P.nearestSlot(S, { x: o[k].x, y: o[k].y }, o[k], 62); if (sl) o[k].slot = sl; }
+    select(o.type, o.id); changed();
+  };
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+});
+
+/* ---------- boutons ---------- */
+function act(a, el) {
+  const sl = ui.sel, o = selDesc();
+  if (a === 'del' && sl && o && sl.kind !== 'wire') { P.removeObj(S, sl.id); ui.sel = null; changed(); }
+  else if (a === 'delwire' && sl) { S.wires = S.wires.filter(w => w.id !== sl.id); ui.sel = null; changed(); }
+  else if (a === 'empty' && o) { P.emptyBeaker(o); changed(); toast('Bécher vidé.'); }
+  else if (a === 'pour' && o) { ui.mode = { type: 'pour', from: o.id, frac: parseFloat(el.dataset.f) }; renderSelbar(); ui.dirty = true; }
+  else if (a === 'cancel') { ui.mode = null; renderSelbar(); ui.dirty = true; }
+  else if (a === 'polish' && o) {
+    o.coat = null; o.dm = 0; changed();
+    if (o.coat) toast('Le dépôt revient aussitôt : la lame trempe encore dans la solution de ' + metalName(o.coat) + '. Sors-la du bécher avant de la nettoyer.', 5200);
+    else toast('Lame nettoyée : le dépôt est enlevé.');
+  }
+  else if (a === 'dry' && o) { o.fill = null; changed(); toast('Pont vidé.'); }
+  else if (a === 'micro') { ui.hint = false; ui.micro = !ui.micro; renderSelbar(); ui.dirty = true; }
+  else if (a === 'loupe') { if (ui.hint === 'all') ui.hint = false; if (ui.won) { ui.loupe = !ui.loupe; ui.lt = {}; renderSelbar(); ui.dirty = true; if (ui.loupe) setTimeout(() => $('#loupeBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 80); } }
+  else if (a === 'openCh') { ui.openCh = ui.openCh === el.dataset.id ? null : el.dataset.id; ui.autoOpen = false; refreshPanel(); }
+  else if (a === 'hint') { const id = el.dataset.id; ui.hints[id] = (ui.hints[id] || 0) + 1; refreshPanel(); }
+  else if (a === 'ans') { ui.ans[el.dataset.q] = el.dataset.k; changed(); }
+  else if (a === 'chk') verify(el.dataset.q);
+  else if (a === 'seewin') { $('#win').hidden = true; }
+  else if (a === 'tourskip') endTour();
+  else if (a === 'tourgo') { $('#tstart').hidden = true; $('#tdim').style.display = 'none'; tourT.forEach(clearTimeout); tourT = []; tourStep(0); }
+  else if (a === 'reset') {
+    const b = $('#btnReset');
+    if (Date.now() < ui.resetArm) { P.scenario(S, 'start'); ui.sel = null; ui.runT = 0; ui.poles = !!done.qa; ui.seenMist = new Set(); ui.adhoc = []; ui.resetArm = 0; b.textContent = 'Tout recommencer'; changed(); toast('Paillasse remise à zéro.'); }
+    else { ui.resetArm = Date.now() + 3000; b.textContent = 'Sûr ? Clique encore'; setTimeout(() => { if (Date.now() >= ui.resetArm) b.textContent = 'Tout recommencer'; }, 3100); }
+  }
+}
+document.addEventListener('input', e => { const el = e.target; if (el && el.dataset && 'rx' in el.dataset) { if (el.dataset.side === 'q7') ui.q7[el.dataset.part] = el.value; else ui.rx[el.dataset.side][+el.dataset.i][el.dataset.part] = el.value; } });
+const qaSet = el => { const p = el.dataset.qa.split('.'), q = ui.qa[p[0]]; if (p[1] === 'role') q.role = el.value; else q[p[1]][p[2]] = el.value; };
+document.addEventListener('input', e => { const el = e.target; if (el && el.dataset && el.dataset.qa) qaSet(el); });
+document.addEventListener('change', e => { const el = e.target; if (!el || !el.dataset) return; if (el.dataset.q2) ui.q2[el.dataset.q2] = el.checked; if (el.dataset.qa) qaSet(el); if (el.dataset.qr) ui.qr[el.dataset.qr] = el.value; if (el.dataset.qz) ui.qz[el.dataset.qz] = el.value; if (el.dataset.ac) ui.ac[el.dataset.ac] = el.value; });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) act(el.dataset.act, el); });
+
+/* ---------- le temps passe ---------- */
+setInterval(() => {
+  if (!A) return;
+  const act_ = P.step(S, A, 0.1), anyTr = S.objs.some(o => o.type === 'beaker' && Object.keys(o.tr || {}).length);
+  if (act_) { S.lockBridge = false; A = P.analyze(S); DX = P.diagnose(S, A); }
+  if (act_ || anyTr) ui.dirty = true;
+  if (motorOn()) ui.runT += 0.1;
+  for (const e of els()) if (!e.coat && (e.dm || 0) <= -P.CAP * 0.999 && !e.warned) { e.warned = true; toast('La lame de ' + metalName(e.metal) + ' est complètement rongée : la pile ne fonctionne plus.', 6500); }
+  if (++ui.tickN % 5 === 0) { renderObs(); renderDanger(); checkChallenges(); }
+}, 100);
+
+/* ---------- présentation au démarrage ---------- */
+const TOUR = [
+  { sel: '#drawer', txt: 'Matériel disponible', dir: 'L' },
+  { sel: '#data', txt: 'Données théoriques et informations utiles à la construction de la pile', dir: 'D' },
+  { sel: '#stage', txt: 'C’est ici que vous construirez la pile', dir: 'U', inside: true },
+  { sel: '#pbar', txt: '4 étapes pour y arriver !', dir: 'U' },
+  { sel: '#pane', txt: 'Questions et Objectifs', dir: 'R', card: true }
+];
+let tourT = [];
+function endTour() { tourOn = false; tourT.forEach(clearTimeout); tourT = []; $('#tour').hidden = true; window.scrollTo(0, 0); }
+let tourI = -1, tourOn = false;
+function tourNext() {
+  if (!tourOn) return;
+  tourT.forEach(clearTimeout); tourT = [];
+  if (tourI < 0) { $('#tstart').hidden = true; $('#tdim').style.display = 'none'; tourStep(0); }
+  else if (tourI >= TOUR.length) endTour(); else tourStep(tourI + 1);
+}
+function tourStep(i) {
+  tourI = i;
+  const T = $('#tour'), fr = $('#tframe'), lb = $('#tlabel'), ar = $('#tarrow'), ring = $('#tring');
+  if (i >= TOUR.length) {
+    fr.style.display = 'none'; lb.style.display = 'none'; ar.style.display = 'none'; $('#tdim').style.display = 'block'; $('#tfinal').hidden = false;
+    tourT.push(setTimeout(endTour, 3500)); return;
+  }
+  const st = TOUR[i]; let el = $(st.sel); if (st.card) el = el.closest('.card');
+  el.scrollIntoView({ block: 'center' });
+  requestAnimationFrame(() => {
+    const F = el.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
+    fr.style.display = 'block'; lb.style.display = 'block'; ar.style.display = 'block'; $('#tdim').style.display = 'none';
+    Object.assign(fr.style, { left: F.left - pad + 'px', top: F.top - pad + 'px', width: F.width + 2 * pad + 'px', height: F.height + 2 * pad + 'px' });
+    lb.textContent = st.txt; if (!st.txt) { lb.style.display = 'none'; ar.style.display = 'none'; } lb.style.left = '0px'; lb.style.top = '0px';
+    const w = lb.offsetWidth, h = lb.offsetHeight; let x, y;
+    if (!st.txt) { for (const n of [ring]) { n.classList.remove('tblink'); void n.getBoundingClientRect(); n.classList.add('tblink'); } tourT.push(setTimeout(() => tourStep(i + 1), 5000)); return; }
+    if (st.dir === 'L') { x = F.right + 80; y = F.top + 70; }
+    else if (st.dir === 'R') { x = F.left - 80 - w; y = F.top + 70; }
+    else if (st.dir === 'D') { x = F.left + F.width / 2 - w / 2; y = F.top - 80 - h; }
+    else { x = F.left + F.width / 2 - w / 2; y = st.inside ? F.top + 100 : F.bottom + 80; }
+    x = clamp(x, 10, vw - w - 10); y = clamp(y, 10, vh - h - 10);
+    lb.style.left = x + 'px'; lb.style.top = y + 'px';
+    let a, b, dx = 0, dy = 0;
+    if (st.dir === 'L') { a = [x, y + h / 2]; b = [F.right + pad + 4, y + h / 2]; dx = -1; }
+    else if (st.dir === 'R') { a = [x + w, y + h / 2]; b = [F.left - pad - 4, y + h / 2]; dx = 1; }
+    else if (st.dir === 'D') { a = [x + w / 2, y + h]; b = [x + w / 2, F.top - pad - 4]; dy = 1; }
+    else { a = [x + w / 2, y]; b = [x + w / 2, (st.inside ? F.top : F.bottom) + (st.inside ? pad + 4 : pad + 4)]; dy = -1; }
+    if (!st.inside && st.dir === 'U') b[1] = F.bottom + pad + 4;
+    const H = 16, hx = b[0], hy = b[1], px = -dy, py = dx;
+    ar.innerHTML = `<line x1="${a[0]}" y1="${a[1]}" x2="${hx - dx * H}" y2="${hy - dy * H}" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/><polygon points="${hx},${hy} ${hx - dx * H + px * 11},${hy - dy * H + py * 11} ${hx - dx * H - px * 11},${hy - dy * H - py * 11}" fill="#22c55e"/>`;
+    for (const n of [ring, lb, ar]) { n.classList.remove('tblink'); void n.getBoundingClientRect(); n.classList.add('tblink'); }
+    tourT.push(setTimeout(() => tourStep(i + 1), 5500 + st.txt.length * 60));
+  });
+}
+function startTour() { tourOn = true; tourI = -1; const T = $('#tour'); T.hidden = false; $('#tfinal').hidden = true; $('#tdim').style.display = ''; $('#tstart').hidden = false; const R = $('#stage').getBoundingClientRect(); Object.assign($('#tstart').style, { left: R.left + R.width / 2 + 'px', top: R.top + R.height / 2 + 'px' }); }
+
+/* ---------- démarrage ---------- */
+buildDrawer(); renderData();
+S.lockBridge = false; A = P.analyze(S); DX = P.diagnose(S, A);
+(function () {
+  const stop = ev => { if (!tourOn) return; if (ev.target.closest && ev.target.closest('.tskip')) return; ev.stopPropagation(); ev.preventDefault(); };
+  document.addEventListener('pointerdown', stop, true);
+  document.addEventListener('click', ev => { if (!tourOn) return; if (ev.target.closest && ev.target.closest('.tskip')) return; ev.stopPropagation(); ev.preventDefault(); tourNext(); }, true);
+  document.addEventListener('keydown', ev => { if (tourOn && (ev.code === 'Space' || ev.key === ' ')) { ev.preventDefault(); tourNext(); } }, true);
+})();
+
+/* flèche d'incitation : « Que se passe-t-il ? » */
+setInterval(() => {
+  const h = $('#hint'); if (!h) return;
+  const l = document.querySelector('#selbar [data-act="loupe"]'), m = document.querySelector('#selbar [data-act="micro"]');
+  const win = $('#win');
+  if (!ui.hint || !l || !m || l.disabled || (win && !win.hidden) || !$('#tour').hidden) { h.hidden = true; return; }
+  const r1 = l.getBoundingClientRect(), r2 = m.getBoundingClientRect();
+  if (r2.bottom < 0 || r2.top > innerHeight) { h.hidden = true; return; }
+  const ions = ui.hint === 'ions'; h.querySelector('span').textContent = ions ? 'Voir les ions dans le bécher' : 'Que se passe-t-il ?'; const cx = ions ? (r2.left + r2.right) / 2 : (Math.min(r1.left, r2.left) + Math.max(r1.right, r2.right)) / 2, top = Math.max(r1.bottom, r2.bottom) + 4;
+  h.hidden = false; h.style.left = Math.max(150, Math.min(innerWidth - 150, cx)) + 'px'; h.style.top = top + 'px';
+}, 150);
+
+startTour();
+refreshPanel();
+requestAnimationFrame(loop);
+window.__pile = { S, ui, P, changed, get A() { return A; }, get DX() { return DX; }, done, act, CH, applyTool, createObj };
+})();
+
+
+
+</script>
+
+</body></html>
